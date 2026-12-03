@@ -6,24 +6,35 @@ const response = status => new Response(null, {
   headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
 });
 
+// Bound repeated log entries per isolate and status. No request or exception data enters the log.
+const lastSecurityLog = new Map();
+function securityResponse(status) {
+  const now = Date.now();
+  if (now - (lastSecurityLog.get(status) ?? 0) >= 60_000) {
+    lastSecurityLog.set(status, now);
+    console.warn({ event: 'analytics_request_rejected', status });
+  }
+  return response(status);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname !== eventsPath || url.search || url.origin !== env.PRODUCTION_ORIGIN) return response(404);
     if (request.method !== 'POST') return response(405);
     if (request.headers.get('Origin') !== url.origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') {
-      return response(403);
+      return securityResponse(403);
     }
     if (request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json') return response(415);
     if (!request.body || Number(request.headers.get('Content-Length')) > MAX_BODY_BYTES) return response(413);
-    if (!env.CLIENT_EVENT_LIMIT || !env.EVENT_LIMIT || !env.ARKLOOM_EVENTS) return response(503);
+    if (!env.CLIENT_EVENT_LIMIT || !env.EVENT_LIMIT || !env.ARKLOOM_EVENTS) return securityResponse(503);
     try {
       // Cloudflare supplies this header at ingress. The key stays in the edge limiter.
       const clientKey = request.headers.get('CF-Connecting-IP') || 'unknown';
-      if (!(await env.CLIENT_EVENT_LIMIT.limit({ key: clientKey })).success) return response(429);
-      if (!(await env.EVENT_LIMIT.limit({ key: 'arkloom-events' })).success) return response(429);
+      if (!(await env.CLIENT_EVENT_LIMIT.limit({ key: clientKey })).success) return securityResponse(429);
+      if (!(await env.EVENT_LIMIT.limit({ key: 'arkloom-events' })).success) return securityResponse(429);
     } catch {
-      return response(503);
+      return securityResponse(503);
     }
     let events;
     const reader = request.body.getReader();
@@ -59,7 +70,7 @@ export default {
         env.ARKLOOM_EVENTS.writeDataPoint({ indexes: [type], blobs: [type, source, destination, placement] });
       }
     } catch {
-      return response(503);
+      return securityResponse(503);
     }
     return response(204);
   },

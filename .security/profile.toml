@@ -102,7 +102,7 @@ verified_by = "Worker route review and test/analytics.test.mjs"
 
 [evidence.DATA-05]
 status = "verified"
-evidence = "The Worker has no application logging calls. Its responses contain status codes with empty bodies, including binding failures verified by test. Production config disables invocation logs and traces and redacts query strings. The event dataset receives only enumerated fields. Contact fields go directly to the hosted form."
+evidence = "Worker security logs emit only a constant event name and numeric status, bounded to one per status per isolate per minute. Its responses contain status codes with empty bodies, including binding failures verified by test. Production config disables invocation logs and traces and redacts query strings. The event dataset receives only enumerated fields. Contact fields go directly to the hosted form."
 verified_at = "2026-12-03"
 verified_by = "cloudflare.config.ts, src/worker.js and test/analytics.test.mjs"
 
@@ -129,3 +129,9 @@ status = "verified"
 evidence = "The only website origin is the Cloudflare-managed Worker and its static assets binding. The production config and built manifest have no separate host, VM, listening service, outbound proxy or origin override. Preview URLs are disabled. There is no upstream origin address to access around Cloudflare. Final-host checks remain part of live acceptance."
 verified_at = "2026-12-03"
 verified_by = "cloudflare.config.ts, Worker source and built deployment manifest"
+
+[evidence.REC-03]
+status = "verified"
+evidence = "The protected deploy workflow captures the active version before publication. An isolated API rehearsal ran the same recovery routine used after failed publication or smoke tests, restored 100% prior traffic, disabled a failed first launch and refused to undo another run. Live provider authorization and live route verification remain deployment checks."
+verified_at = "2026-12-03"
+verified_by = "test/cloudflare-release.test.mjs and release workflow review"

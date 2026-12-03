@@ -108,3 +108,21 @@ test('a throttled client cannot consume the shared quota or write analytics', as
   assert.equal((await worker.fetch(input, env)).status, 429);
   assert.equal(rows.length, 0);
 });
+
+test('security diagnostics are bounded and omit request and exception details', async () => {
+  // A fresh module models a new isolate and gives this test independent suppression state.
+  const isolated = (await import('../src/worker.js?security-log-test')).default;
+  const { env } = bindings();
+  const logs = [];
+  const original = console.warn;
+  console.warn = record => logs.push(record);
+  try {
+    for (let i = 0; i < 2; i++) {
+      const result = await isolated.fetch(request(undefined, { headers: { Origin: 'https://private.invalid' } }), env);
+      assert.equal(result.status, 403);
+    }
+  } finally {
+    console.warn = original;
+  }
+  assert.deepEqual(logs, [{ event: 'analytics_request_rejected', status: 403 }]);
+});
