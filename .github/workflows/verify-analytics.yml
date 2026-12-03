@@ -28,7 +28,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: node src/monitor-worker.mjs
 
+  gate:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+    uses: ./.github/workflows/security-gate.yml
   check-deployment-credential:
+    needs: gate
     if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 3
