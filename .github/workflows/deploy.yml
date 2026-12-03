@@ -42,8 +42,34 @@ jobs:
           path: ${{ runner.temp }}/arkloom-build.tgz
           retention-days: 7
           if-no-files-found: error
+  independent-review:
+    needs: gate
+    if: github.ref == 'refs/heads/main' && vars.ARKLOOM_LAUNCH_APPROVED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: read
+    steps:
+      - name: Confirm managed CodeQL results for the exact publishing commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api "$repo/rules/branches/main" | jq -e 'any(.[]; .type == "code_scanning" and any(.parameters.code_scanning_tools[]; .tool == "CodeQL" and .security_alerts_threshold == "all" and .alerts_threshold == "all"))'
+          for attempt in {1..40}; do
+            analyses=$(gh api "$repo/code-scanning/analyses?ref=refs/heads/main&tool_name=CodeQL&per_page=100")
+            if jq -e --arg sha "$GITHUB_SHA" '[.[] | select(.commit_sha == $sha and .analysis_key == "dynamic/github-code-scanning/codeql:analyze" and .error == "") | .category] | contains(["/language:actions","/language:python","/language:javascript-typescript"])' <<< "$analyses"; then
+              gh api "$repo/code-scanning/alerts?ref=refs/heads/main&tool_name=CodeQL&state=open&per_page=1" | jq -e 'length == 0'
+              exit 0
+            fi
+            sleep 20
+          done
+          exit 1
   deploy:
-    needs: [gate, build]
+    needs: [gate, build, independent-review]
     if: github.ref == 'refs/heads/main' && vars.ARKLOOM_LAUNCH_APPROVED == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -33,6 +33,12 @@ The founder confirmed Workers Free. GitHub returned the expected production secr
 
 The connector successfully queried both RUM GraphQL and unified Analytics Engine SQL. Both prelaunch reads returned zero rows. Cloudflare subsequently confirmed the account subdomain arkloom.workers.dev. The configured Worker origin is https://arkloom-web.arkloom.workers.dev. The production GitHub environment requires founder review, prevents self-review and administrator bypass, and permits only main. GitHub confirms the dedicated reader secret is present in analytics-readonly. Runtime verification requires the reviewed workflow on main and the site tag. The public smoke test checks an actual HTTP-to-HTTPS redirect and a one-year HSTS policy. Production site configuration, runtime verification, and public traffic evidence remain pending.
 
+### Solo-maintainer release policy
+
+Yinon Coscas authorized independent automated review for this S2 website. GitHub manages the extended CodeQL suite outside the candidate branch. The production workflow requires successful managed analyses of its exact commit and no open main-branch CodeQL alerts before the publishing job may load the environment credential. Track approvals through the owner's PR and merge identity, the rulesets, the source SHA and Actions history. The release gate, PR requirement, branch restrictions and prohibition on bypass remain mandatory.
+
+Preflight requires effective provider safeguards, scoped credentials, the independent-review proof and a rehearsed recovery procedure. Acceptance at the final public URL includes HTTPS and cache behavior, single-beacon network delivery, observed interactions, authenticated analytics queries and human confirmation of the synthetic contact email. Missing live evidence keeps launch acceptance open.
+
 ### Before the first approved production deployment
 
 - [x] Add the threat model, dependency update automation and local/CI security gate.

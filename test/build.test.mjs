@@ -71,8 +71,12 @@ test('local links, assets and anchors resolve, and external links and form actio
       }
       assert.ok(resolved.href.startsWith(output.href), message);
       const file = pageFile(resolved);
-      assert.ok((await stat(file)).isFile(), message);
-      if (resolved.hash) assert.ok((await readFile(file, 'utf8')).includes(`id="${resolved.hash.slice(1)}"`), message);
+      if (resolved.hash) {
+        const contents = await readFile(file, 'utf8');
+        assert.ok(contents.includes(`id="${resolved.hash.slice(1)}"`), message);
+      } else {
+        assert.ok((await stat(file)).isFile(), message);
+      }
     }
   }
 });
@@ -212,6 +216,8 @@ test('404 assets resolve from nested URLs and only production publishes analytic
     if (production) {
       assert.ok(html.includes(`rel="canonical" href="${production.origin}/${route}"`));
       assert.equal((html.match(/data-cf-beacon/g) ?? []).length, 1);
+      assert.equal(html.split(beaconScript).length - 1, 1);
+      assert.ok(html.includes(JSON.stringify({ token: production.token })));
       assert.equal((await read('sitemap.xml')).includes(`<loc>${production.origin}/${route}</loc>`), true);
     } else {
       assert.doesNotMatch(html, /data-analytics-origin|data-cf-beacon|rel="canonical"/);

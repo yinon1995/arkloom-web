@@ -3,6 +3,9 @@ name = "ArkLoom Web"
 owner = "Yinon Coscas"
 description = "Public static site, hosted contact form and aggregate interaction analytics"
 
+[governance]
+maintainer_mode = "solo"
+
 [classification]
 reviewed_at = "2026-12-03"
 

@@ -353,8 +353,12 @@ class Gate:
         ctx = {"profile_error": perr, "computed": computed, "declared": declared, "level": level,
                "downgrade": downgrade, "gate_cfg": prof.get("gate", {})}
 
+        governance = prof.get("governance", {})
+        solo = governance.get("maintainer_mode") == "solo" and level == "S2"
         controls = []
         for c in pslib.load_catalog():
+            if solo and "solo_title" in c:
+                c = dict(c, title=c["solo_title"])
             kind = pslib.applicable(c, level, feats)
             if kind:
                 controls.append(dict(c, applicability=kind))
@@ -380,7 +384,14 @@ class Gate:
                     if any(f["check"] == name and sev_ge(f["severity"], thr) for f in self.findings):
                         c["status"] = "failed"
             else:
-                c["status"], c["detail"] = self.evidence_status(c, evidence.get(c["id"]))
+                record = evidence.get(c["id"])
+                if solo and "solo_title" in c and (
+                    not prof.get("project", {}).get("owner") or
+                    not record or record.get("review_mode") != "solo"
+                ):
+                    c["status"], c["detail"] = "not_tested", "named owner and fresh solo-mode enforcement evidence required"
+                else:
+                    c["status"], c["detail"] = self.evidence_status(c, record)
 
         # ---- exceptions
         exc_applied, exc_rejected = self.apply_exceptions(controls, level)
