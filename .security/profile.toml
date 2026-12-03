@@ -83,9 +83,10 @@ verified_by = "Repository review and recorded inbox confirmation"
 
 [evidence.CI-01]
 status = "verified"
-evidence = "Ruleset 28688565 on main requires one PR approval and the GitHub Actions security-gate check, prevents deletions/force pushes, and has no bypass actors. The production environment accepts protected branches only. verify_enforcement.py returned ENFORCED."
+review_mode = "solo"
+evidence = "Owner authorized solo mode. Main requires PR, current security-gate, and independent GitHub CodeQL rule 28693479 with no bypass. Official verification returned ENFORCED. PR 2 received three clean hosted analyses; the isolated CodeQL-only rule denied PR 4's merge with HTTP 405 naming the synthetic alert."
 verified_at = "2026-12-03"
-verified_by = "GitHub API and verify_enforcement.py"
+verified_by = "GitHub rule evaluation and production-security verification"
 
 [evidence.CI-05]
 status = "verified"
@@ -122,3 +123,9 @@ status = "verified"
 evidence = "The cf production build emits a static asset Worker with one event route, no database, admin listener or default credential, preview URLs off, invocation logs and traces off, and redacted query strings. The source map stays in the Worker bundle outside public assets. Private-path and generic-error regression tests and the earlier local-runtime private-path smoke verify the public boundary. Live edge checks remain separate."
 verified_at = "2026-12-03"
 verified_by = "Production worker.config.json, built asset inventory and release-candidate tests"
+
+[evidence.AVL-01]
+status = "verified"
+evidence = "The only website origin is the Cloudflare-managed Worker and its static assets binding. The production config and built manifest have no separate host, VM, listening service, outbound proxy or origin override. Preview URLs are disabled. There is no upstream origin address to access around Cloudflare. Final-host checks remain part of live acceptance."
+verified_at = "2026-12-03"
+verified_by = "cloudflare.config.ts, Worker source and built deployment manifest"

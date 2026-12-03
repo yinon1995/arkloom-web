@@ -1,6 +1,6 @@
 # ArkLoom Web Analytics
 
-Production setup and verification are pending. See the [deployment checklist](IMPLEMENTATION_HANDOFF.md#deployment-readiness-checklist).
+The founder configured Web Analytics for `arkloom-web.arkloom.workers.dev`. GitHub stores the approved public beacon identifier in `ARKLOOM_RUM_TOKEN`. The emitted loader checks the exact origin. Isolated Chromium requested the beacon once at the production origin and zero times at a preview origin using intercepted responses. Live traffic and API acceptance remain pending. See the [deployment checklist](IMPLEMENTATION_HANDOFF.md#deployment-readiness-checklist).
 
 ## Production configuration
 

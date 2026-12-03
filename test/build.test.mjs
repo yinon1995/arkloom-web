@@ -4,7 +4,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { test } from 'node:test';
 import { platformNames, products, stages, validateReleases } from '../src/catalogue.mjs';
 import { productPage } from '../src/templates.mjs';
-import { beaconScript, productionConfig } from '../src/production.mjs';
+import { productionConfig } from '../src/production.mjs';
 
 const output = new URL('../dist/', import.meta.url);
 const routes = ['', 'apps/', 'about/', 'support/', 'privacy/', ...products.map(({ slug }) => `apps/${slug}/`)];
@@ -59,14 +59,14 @@ test('local links, assets and anchors resolve, and external links and form actio
         sources.split(',').map((entry) => ['srcset', entry.trim().split(' ')[0]])),
     ];
     for (const [attribute, target] of targets) {
-      const resolved = new URL(target.replaceAll('&amp;', '&'), directory);
+      const path = target.replaceAll('&amp;', '&');
+      const resolved = /^\/(?!\/)/.test(path) ? new URL('.' + path, output) : new URL(path, directory);
       const message = `${route}: ${target}`;
       if (resolved.protocol === 'https:') {
         const isContribution = attribute === 'href' && route === 'support/' && resolved.href === approvedContributionUrl;
         const isContact = attribute === 'action' && route === 'about/' && resolved.href === approvedContactEndpoint;
         const isCanonical = production && attribute === 'href' && resolved.href === production.origin + '/' + route;
-        const isBeacon = production && attribute === 'src' && resolved.href === beaconScript;
-        assert.ok((attribute === 'href' && releaseUrls.has(resolved.href)) || isContribution || isContact || isCanonical || isBeacon, message);
+        assert.ok((attribute === 'href' && releaseUrls.has(resolved.href)) || isContribution || isContact || isCanonical, message);
         continue;
       }
       assert.ok(resolved.href.startsWith(output.href), message);
@@ -208,19 +208,19 @@ test('404 assets resolve from nested URLs and only production publishes analytic
   const errorPage = await read('404.html');
   assert.match(errorPage, /name="robots" content="noindex"/);
   assert.match(errorPage, /href="\/assets\/site.css"/);
-  assert.doesNotMatch(errorPage, /data-cf-beacon|rel="canonical"/);
+  assert.doesNotMatch(errorPage, /data-rum-token|rel="canonical"/);
   const robots = await read('robots.txt');
   if (!production) assert.match(robots, /Disallow: \//);
   for (const route of routes) {
     const html = await read(route);
     if (production) {
       assert.ok(html.includes(`rel="canonical" href="${production.origin}/${route}"`));
-      assert.equal((html.match(/data-cf-beacon/g) ?? []).length, 1);
-      assert.equal(html.split(beaconScript).length - 1, 1);
-      assert.ok(html.includes(JSON.stringify({ token: production.token })));
+      assert.equal((html.match(/data-rum-token/g) ?? []).length, 1);
+      assert.equal(html.split('src="/assets/js/beacon.js"').length - 1, 1);
+      assert.ok(html.includes(`data-rum-token="${production.token}"`));
       assert.equal((await read('sitemap.xml')).includes(`<loc>${production.origin}/${route}</loc>`), true);
     } else {
-      assert.doesNotMatch(html, /data-analytics-origin|data-cf-beacon|rel="canonical"/);
+      assert.doesNotMatch(html, /data-analytics-origin|data-rum-token|rel="canonical"/);
     }
   }
   if (production) {

@@ -28,7 +28,7 @@ for (const route of routes) {
   assert.ok(duration && Number(duration[1]) >= 31536000, 'Expected one-year HSTS on ' + route);
   const html = await response.text();
   assert.ok(html.includes(`rel="canonical" href="${origin}${route}"`), route);
-  assert.equal((html.match(/data-cf-beacon/g) ?? []).length, 1, route);
+  assert.equal((html.match(/data-rum-token/g) ?? []).length, 1, route);
   assert.doesNotMatch(html, /mailto:|@gmail\.com/i, route);
   if (route === '/support/') assert.match(html, /target="_blank" rel="noopener noreferrer"/);
   const product = products.find(({ slug }) => route === `/apps/${slug}/`);
