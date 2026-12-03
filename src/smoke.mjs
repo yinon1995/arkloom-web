@@ -8,11 +8,23 @@ const request = (path, options) => fetch(new URL(path, origin), {
   redirect: 'manual', signal: AbortSignal.timeout(15_000), ...options,
 });
 
+// A new workers.dev route can propagate after the control plane confirms deployment.
+let visible = false;
+for (let attempt = 0; attempt < 12; attempt++) {
+  const res = await request('/deployment.json');
+  if (res.status === 200 && (await res.json()).commit === commit) {
+    visible = true;
+    break;
+  }
+  if (attempt < 11) await new Promise(resolve => setTimeout(resolve, 2500));
+}
+assert.ok(visible, 'Expected revision did not become visible on the public route');
+
 // Start with a credential-free HTTP GET so HSTS in a browser cannot mask an edge misconfiguration.
 const insecure = new URL('/about/', origin);
 insecure.protocol = 'http:';
 const upgrade = await request(insecure);
-assert.ok([301, 302, 307, 308].includes(upgrade.status), 'HTTP must redirect to HTTPS');
+assert.ok([301, 302, 307, 308].includes(upgrade.status), 'HTTP must redirect to HTTPS (received ' + upgrade.status + ')');
 assert.equal(new URL(upgrade.headers.get('Location'), insecure).href, origin + '/about/');
 
 const routes = ['/', '/apps/', '/about/', '/support/', '/privacy/', ...products.map(({ slug }) => `/apps/${slug}/`)];
