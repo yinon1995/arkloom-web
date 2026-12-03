@@ -65,7 +65,7 @@ Provider download counts may be aggregated by product and platform using GitHub 
 ## Asset provenance
 
 - The KTIVA, TEVUNA and ASUFA tiles are approved renditions of the ArkLoom Cabinet icons.
-- The MEIDA, AMIRA and TAMLIL tiles use the six approved 256 px and 512 px WebPs from `ArkLoom_MEIDA_AMIRA_TAMLIL_Icon_Pack_Lite.zip`. The assets were copied byte for byte and checked against the supplied SHA-256 manifests.
+- MEIDA uses the original purple Cabinet artwork. AMIRA and TAMLIL use the approved engravings from the same icon pack with red and golden backgrounds. Their full-resolution PNG masters are in `docs/artwork/`. The website serves versioned 132, 256 and 512 px WebP renditions.
 - KTIVA screenshots come from the KTIVA development application. The workspace capture shows the original Hebrew calculus handout compiled in KTIVA. The [example source and reproduction notes](docs/examples/README.md) accompany the [exported PDF](public/assets/products/ktiva-example.pdf).
 - Fonts (SIL OFL 1.1, licences in `public/assets/fonts/`): Rubik (Hebrew display and text), Archivo (Latin wordmark), Geist Mono (numerals and labels), Frank Ruhl Libre (serif accent).
 - Parent identity: the founder-approved Renaissance A monogram, using the clean hand-traced SVG from `ArkLoom_Logo_Pack.zip` (ink-black geometry). `public/assets/brand/arkloom-mark.svg` is the navigation/footer mark; CSS supplies the active theme's ink color. `public/assets/favicon.svg` uses the same geometry with system-theme contrast. The Archivo wordmark and existing hero composition are preserved. The original engraving and other colorways remain in the supplied asset pack; only the web-ready mark is shipped.

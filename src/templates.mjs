@@ -68,8 +68,13 @@ function picture(media, paths, { sizes = '(min-width: 1024px) 50vw, 100vw', eage
   return `<img class="${cls}" src="${paths.asset(`products/${media.file}-${largest}.webp`)}" srcset="${srcset}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(media.alt)}" decoding="async" ${load}>`;
 }
 
+function tileFile(p, width) {
+  const variant = p.iconVariant ? p.iconVariant + '-' : '';
+  return `products/${p.slug}-icon-${variant}${width}.webp`;
+}
+
 function tileImg(p, paths, size, { eager = false, alt = '', sizes, thumbnail = false } = {}) {
-  const file = (width) => paths.asset(`products/${p.slug}-icon-${width}.webp`);
+  const file = (width) => paths.asset(tileFile(p, width));
   const responsive = sizes
     ? ` srcset="${thumbnail ? `${file(132)} 132w, ` : ''}${file(256)} 256w, ${file(512)} 512w" sizes="${sizes}"`
     : '';
@@ -196,7 +201,7 @@ const heading = (parts, { level = 2, cls = 'display' } = {}) => {
 };
 
 function hero(paths) {
-  const tiles = products.map((p) => ({ slug: p.slug, href: paths.product(p), src: paths.asset(`products/${p.slug}-icon-256.webp`), color: p.color, name: p.name }));
+  const tiles = products.map((p) => ({ slug: p.slug, href: paths.product(p), src: paths.asset(tileFile(p, 256)), color: p.color, name: p.name }));
   return `
 <section class="hero" id="studio" data-rail="ArkLoom" data-hero>
   <canvas class="hero__canvas" aria-hidden="true"></canvas>
@@ -256,7 +261,7 @@ function cardMedia(p, paths) {
 
 function productCard(p, paths, { compact = false } = {}) {
   return `
-    <article class="card${compact ? ' card--compact' : ''}${p.mediaKind === 'icon' ? ' card--icon' : ''}" style="--tile:${p.color}" data-reveal>
+    <article class="card${compact ? ' card--compact' : ''}${p.mediaKind === 'icon' ? ' card--icon' : ''}" style="--tile:${p.color}${p.iconVariant ? ';--card-alias:color-mix(in srgb,var(--tile) 48%,var(--ink));--chip-bg:color-mix(in srgb,var(--tile) 52%,#15140f)' : ''}" data-reveal>
       <a class="card__link" href="${paths.product(p)}" aria-label="${p.name}, ${p.category}: לעמוד היישום"></a>
       <div class="card__strip"><span class="chip"><bdi lang="en">${p.index}</bdi></span><span>${p.category}</span></div>
       ${cardMedia(p, paths)}
@@ -430,7 +435,7 @@ function productHero(p, paths) {
 <section class="section section--first" id="intro" data-rail="${p.name}">
   <div class="frame">
     ${caption(p.index, p.name, `<span>${p.category}</span><span>${stages[p.stage].label}</span>`)}
-    <div class="phero">
+    <div class="phero"${p.iconVariant ? ` style="--tile:${p.color};--accent:color-mix(in srgb,var(--tile) 48%,var(--ink));--chip-bg:color-mix(in srgb,var(--tile) 52%,#15140f)"` : ''}>
       <div class="phero__icon" data-enter style="--d:.05s">${tileImg(p, paths, 112, { eager: true, alt: `סמל היישום ${p.name}` })}</div>
       <p class="phero__id" data-enter style="--d:.2s"><span class="chip" style="--tile:${p.color}"><bdi lang="en">${p.index}</bdi></span>${p.name} <bdi lang="en" class="latin">${p.alias}</bdi></p>
       <h1 class="display display--xl" data-enter style="--d:.3s">${copy(a)} <em>${copy(b)}</em>${copy(c)}</h1>
@@ -623,7 +628,7 @@ export const aboutPage = () => page({
   </div>
 </section>
 
-<section class="section" id="why" data-rail="למה ArkLoom">
+<section class="section" id="why" data-rail="מה מניע את הפרויקט">
   <div class="frame">
     ${caption('02', 'מה מניע את הפרויקט', '')}
     <div class="split">
@@ -637,9 +642,22 @@ export const aboutPage = () => page({
   </div>
 </section>
 
+<section class="section" id="name" data-rail="השם ArkLoom">
+  <div class="frame">
+    ${caption('03', 'השם והסמלים', '')}
+    <div class="split">
+      <div><h2 class="display" data-reveal>למה <bdi lang="en">ArkLoom</bdi>?</h2></div>
+      <div class="prose" data-reveal>
+        <p><bdi lang="en">Ark</bdi> מזכיר תיבה ששומרים בה כלים וידע יקרי ערך. <bdi lang="en">Loom</bdi> הוא נול, שבו חוטים נפרדים הופכים לאריג אחד.</p>
+        <p>כך נבנה גם האוסף שלנו. כל יישום נבחר למלאכה מסוימת, מעוצב בקפידה ונועד להיות נגיש לכולם. לכן לכל יישום יש סמל של כלי עתיק בתחריט, מקסת הדיו ועד לפטיפון. לכל כלי יש מלאכה משלו ומקום באותו ארון.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="principles" data-rail="עקרונות">
   <div class="frame">
-    ${caption('03', 'במה אנחנו מאמינים', '<span>משותף לכל יישום</span>')}
+    ${caption('04', 'במה אנחנו מאמינים', '<span>משותף לכל יישום</span>')}
     <div class="cells cells--3">
       ${[
         ['מהחומר הגולמי לתוצאה', 'כל יישום נועד להשלים משימה ברורה ולהפיק תוצאה שאפשר להשתמש בה, להגיש או להדפיס.'],
@@ -660,7 +678,7 @@ export const aboutPage = () => page({
 
 <section class="section" id="free" data-rail="חינם וקוד פתוח">
   <div class="frame">
-    ${caption('04', 'חינם וקוד פתוח', '')}
+    ${caption('05', 'חינם וקוד פתוח', '')}
     <div class="split">
       <div>${heading(['תוכנה חינמית', 'בקוד פתוח', '.'])}</div>
       <div class="prose" data-reveal>
@@ -674,7 +692,7 @@ export const aboutPage = () => page({
 
 <section class="section" id="hebrew" data-rail="עברית">
   <div class="frame">
-    ${caption('05', 'עברית וקבצים אישיים', '')}
+    ${caption('06', 'עברית וקבצים אישיים', '')}
     <div class="cells cells--2">
       <div class="cell cell--tall" data-reveal>
         <div class="cell__top"><span class="kicker">עברית תחילה</span><bdi class="num" lang="en">01</bdi></div>
@@ -690,7 +708,7 @@ export const aboutPage = () => page({
 
 <section class="section" id="not" data-rail="אופן העבודה">
   <div class="frame">
-    ${caption('06', 'איך עובדים עם הכלים', '')}
+    ${caption('07', 'איך עובדים עם הכלים', '')}
     <div class="cells cells--4">
       ${[
         ['התקנה עצמאית', 'מתקינים כל יישום בנפרד ומשתמשים בו בלי חשבון.'],
@@ -708,7 +726,7 @@ export const aboutPage = () => page({
 
 <section class="section" id="stages" data-rail="שלבי פיתוח">
   <div class="frame">
-    ${caption('07', 'שלבי הפיתוח', '<span>מצב היישומים</span>')}
+    ${caption('08', 'שלבי הפיתוח', '<span>מצב היישומים</span>')}
     <div class="intro">
       ${heading(['מה קיים', 'ומה בתכנון', '?'])}
       <p class="lead" data-reveal>בכל עמוד מופיעים שלב הפיתוח והגרסאות הזמינות להורדה, אם פורסמו.</p>
@@ -723,7 +741,7 @@ export const aboutPage = () => page({
     </div>
   </div>
 </section>
-${closing(paths, { num: '08', showContact: true })}`,
+${closing(paths, { num: '09', showContact: true })}`,
 });
 
 /* ---------------------------------------------------------------- support */
