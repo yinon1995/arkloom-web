@@ -1,0 +1,22 @@
+# .security/exceptions.toml — owner-approved, time-bounded security exceptions.
+# Rules enforced by scripts/security_gate.py:
+#  - every field below is required; kind = accepted_risk | false_positive
+#  - expires must be in the future; lifetime (expires - approved_at) <= S0 365d, S1 180d, S2 90d, S3 30d
+#  - S2/S3 accepted_risk needs compensating_controls
+#  - critical findings cannot be risk-accepted (fix them, or prove false_positive)
+#  - classification (GOV-01) can never be excepted
+#  - tool-verified controls are excepted per finding fingerprint (from the gate report), not wholesale
+# Agents may DRAFT an entry but must leave approved_by empty; only the owner fills it in.
+# At S2+ protect this file with CODEOWNERS + required review so the approval is technically real.
+
+# [[exception]]
+# id = "EXC-2026-001"
+# applies_to = "3f9c2a1b7d4e"            # finding fingerprint or control ID (evidence controls only)
+# kind = "accepted_risk"
+# reason = "transitive dev-only dependency, not shipped to production bundle"
+# compensating_controls = "bundle analysis shows package absent from build output"
+# owner = "owner"
+# approved_by = ""                       # owner fills this; empty = rejected
+# approved_at = "2026-12-03"
+# expires = "2027-01-15"
+# tracking = "issue #123"

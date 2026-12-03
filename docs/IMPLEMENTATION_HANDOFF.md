@@ -1,0 +1,47 @@
+# ArkLoom Web implementation handoff
+
+## Deployment readiness checklist
+
+Cloudflare Web Analytics is a mandatory first-public-launch gate alongside the existing release and security checks. The deployment agent owns the checklist and records evidence in [ANALYTICS.md](ANALYTICS.md).
+
+The contact form delivered a test message from local preview. The public hostname requires a separate inbox test. All six applications have no public installers.
+
+### Browser and performance evidence
+
+- Seventeen build and Worker checks passed in both local and synthetic production mode. The Cloudflare build and prebuilt deployment dry run passed without publishing. The Cloudflare local runtime served all 11 canonical routes, the security headers and five genuine 404s for private or missing paths. Chromium captured the intended product, navigation, support and donation events with synthetic Workers bindings and no CSP violations.
+- The local S2 canary fixture exited `BLOCKED` on the deliberate failure. This checks the gate's decision logic in isolation. The remote canary did not establish required branch protection.
+- Isolated Chromium 149 and WebKit 26.5 on Linux each covered all 11 pages at 320, 390, 768, 1024 and 1440 CSS pixels. Checks covered headings, RTL, fitting the 320 px home wordmark, horizontal overflow, theme persistence, keyboard focus, desktop ruler, mobile menu, contribution-tab behavior, reduced motion, and all routes without JavaScript.
+- Windows Chrome 158 and Edge 158 headless with separate temporary profiles loaded the Amira product route. Pixel 7 emulation loaded all 11 pages and verified touch navigation. Linux WebKit exercises the rendering engine. Native macOS Safari, iPhone/iPad Safari, Android hardware, assistive technology and field performance still need verification.
+- Improved contrast for muted labels, ruler text, application number chips and inactive product story headings. The axe colour-contrast rule reported zero detected failures across 11 routes in both themes. Translucent and layered surfaces identified for manual review remain outside that automated result.
+
+Three cold-cache Chromium runs per page and profile. Mobile used 390 × 844, simulated 1.6 Mbps download, 150 ms latency and 4× CPU throttling. Desktop used 1440 × 1000 without throttling. Values are medians from the asset and ruler performance pass, before the final contrast adjustment. The interaction sample is a theme-toggle event, measured with the Event Timing API. These are lab checks, not production Core Web Vitals or an INP percentile.
+
+| Profile and route | LCP before → after | CLS before → after | Theme interaction before → after | Image transfer before → after |
+| --- | --- | --- | --- | --- |
+| Desktop home | 428 → 200 ms | 0 → 0 | 184 → 200 ms | 390 → 390 kB |
+| Desktop KTIVA | 1,220 → 1,036 ms | 0 → 0 | 64 → 40 ms | 796 → 579 kB |
+| Desktop About | 1,120 → 1,060 ms | 0 → 0 | 64 → 48 ms | 285 → 46 kB |
+| Mobile home | 2,452 → 2,384 ms | .0013 → 0 | 56 → 56 ms | 378 → 378 kB |
+| Mobile KTIVA | 2,336 → 2,332 ms | .0021 → .0021 | 32 → 32 ms | 356 → 93 kB |
+| Mobile About | 2,440 → 1,908 ms | .0011 → .0005 | 48 → 24 ms | 285 → 46 kB |
+
+Smaller WebP renditions reduce thumbnail transfers while retaining approved source icons and high-density alternatives. Ruler animation schedules frames during scrolling and transitions, then idles. The homepage orbit, product artwork and layout remain on their approved paths. The shipped PDF metadata lists no author or embedded JavaScript. The asset provenance and font/vendor licences are documented in the [README](../README.md#asset-provenance). A 3 December text lookup for `ArkLoom` returned no results in the [Israel Patent Office register](https://trademarks.justice.gov.il/TradeMarkSearch/TradeMarkSearch?lang=en). Formal name clearance and final asset-publication sign-off remain open.
+
+### Before the first approved production deployment
+
+- [x] Add the threat model, dependency update automation and local/CI security gate.
+- [ ] Enforce and prove the required `security-gate` check on the production branch. Verify the remaining security controls, including deployment credential scope, live TLS/headers, provider protections, alerts and recovery. Keep the release approval variable unset until the gate passes.
+- [ ] Configure a dedicated ArkLoom Web Analytics site for the canonical production hostname. Confirm the setup and required reporting fit entirely within Cloudflare's free tier.
+- [x] Prepare a single production-only beacon and the schema-validated interaction endpoint.
+- [ ] Verify the live cookieless configuration and coverage of required dimensions and metrics.
+- [ ] Prepare least-privilege GraphQL Analytics API access for future AXIOM use. Verify the read-only token with a successful scoped query and check that the required datasets and fields are available on the free tier.
+- [ ] Record the actual site configuration, metric definitions and GraphQL verification details in [ANALYTICS.md](ANALYTICS.md), with credentials kept in the approved secret store.
+- [ ] Verify that the built About page posts to the approved Formspree endpoint, keeps the receiving address out of public assets and leaves spam protection enabled. Confirm the Free plan has quota for email notification delivery.
+- [ ] Record the name-clearance check and final asset-publication authorization before promotion.
+
+### Immediately after the approved production deployment
+
+- [ ] Confirm the beacon loads once and successfully sends data from the public hostname. Confirm that the resulting traffic appears in the dedicated dashboard and in GraphQL, and record evidence in [ANALYTICS.md](ANALYTICS.md#production-verification).
+- [ ] Confirm aggregate click events arrive in the production dataset, including a genuine Buy Me a Coffee click without a payment, and verify the read-only SQL query.
+- [ ] On every production deployment, send one synthetic contact submission from the final public About URL. Complete any spam challenge and verify actual receipt in the designated inbox, with the unique test reference, `ArkLoom Web` in the subject and the correct Reply-To. If the message is missing, check the verified target, notifications, and the Spam and Over Limit folders in Formspree before retesting. Record the public URL, deployment commit, UTC time and result. Keep the deployment check pending until inbox delivery is confirmed.
+- [ ] Mark ArkLoom launch-ready only after the analytics checks, production inbox delivery and the other release gates pass.

@@ -1,0 +1,771 @@
+# production-security control catalog — the single source of truth.
+# references/control-matrix.md is GENERATED from this file (scripts/render_matrix.py);
+# tests fail if the two drift.
+#
+# Fields
+#   level      lowest security level at which the control is MANDATORY (S0..S3)
+#   recommend  lowest level at which it is recommended (non-blocking); defaults to level
+#   when       feature list; control applies if ANY listed feature is set. Empty = always.
+#   verify     "auto:<check>"  -> security_gate.py runs a tool/check
+#              "evidence"      -> needs an [evidence.<ID>] entry in .security/profile.toml
+#   max_age    days an evidence entry stays valid (default 365)
+#   asvs       OWASP ASVS 5.0.0 identifiers (sections or requirements); validated against data/asvs-5.0.0-en.csv
+#   refs       other mappings: OWASP Top 10:2025 (A01..), API Top 10:2023 (API1..), LLM Top 10:2025 (LLM01..),
+#              Agentic Top 10 2026 (ASI01..), NIST SSDF 1.1 (PO/PS/PW/RV), SLSA 1.2
+
+schema = 1
+catalog_version = "1.0.0"
+
+# ---------------- Governance ----------------
+[[control]]
+id = "GOV-01"
+domain = "Governance"
+title = "Security profile and classification recorded in .security/profile.toml"
+level = "S1"
+recommend = "S0"
+verify = "auto:profile"
+asvs = ["V15.1"]
+refs = ["SSDF PO.1"]
+
+[[control]]
+id = "GOV-02"
+domain = "Governance"
+title = "Threat model documented (docs/security/threat-model.md) and updated when trust boundaries change"
+level = "S2"
+recommend = "S1"
+verify = "auto:threat-model"
+asvs = ["V15.1", "V1.1", "V2.1"]
+refs = ["A06", "SSDF PW.1"]
+
+[[control]]
+id = "GOV-03"
+domain = "Governance"
+title = "Named security owner; risk exceptions are written, time-bounded and owner-approved"
+level = "S2"
+verify = "evidence"
+asvs = []
+refs = ["SSDF PO.2"]
+
+[[control]]
+id = "GOV-04"
+domain = "Governance"
+title = "Security-critical changes get an independent second review (human or separate verifier) before merge"
+level = "S3"
+verify = "evidence"
+max_age = 180
+asvs = []
+refs = ["SSDF PW.7"]
+
+# ---------------- Secrets ----------------
+[[control]]
+id = "SEC-01"
+domain = "Secrets"
+title = "No secrets in the working tree (gitleaks dir scan clean or triaged)"
+level = "S0"
+verify = "auto:gitleaks-dir"
+asvs = ["V13.3"]
+refs = ["A02", "SSDF PS.1"]
+
+[[control]]
+id = "SEC-02"
+domain = "Secrets"
+title = "No secrets in git history (gitleaks git scan clean, leaked ones rotated)"
+level = "S1"
+recommend = "S0"
+verify = "auto:gitleaks-git"
+asvs = ["V13.3"]
+refs = ["A02"]
+
+[[control]]
+id = "SEC-03"
+domain = "Secrets"
+title = "Secrets come from environment or a secret manager, are per-environment and least-privilege; none shipped to clients"
+level = "S2"
+recommend = "S1"
+verify = "evidence"
+asvs = ["V13.3.1", "V13.3.2"]
+refs = ["A02"]
+
+[[control]]
+id = "SEC-04"
+domain = "Secrets"
+title = "Secret rotation and emergency revocation procedure documented and exercised"
+level = "S3"
+verify = "evidence"
+asvs = ["V13.3.4"]
+refs = ["SSDF RV.2"]
+
+# ---------------- Supply chain ----------------
+[[control]]
+id = "SUP-01"
+domain = "Supply chain"
+title = "Dependency lockfile committed for every package manifest"
+level = "S1"
+recommend = "S0"
+verify = "auto:lockfile"
+asvs = ["V15.2.1"]
+refs = ["A03", "SSDF PS.3"]
+
+[[control]]
+id = "SUP-02"
+domain = "Supply chain"
+title = "No unresolved known-vulnerable or malicious dependencies above the level threshold (OSV)"
+level = "S1"
+recommend = "S0"
+verify = "auto:osv"
+asvs = ["V15.2.1", "V15.1.1"]
+refs = ["A03", "SSDF RV.1"]
+
+[[control]]
+id = "SUP-03"
+domain = "Supply chain"
+title = "CI workflows pin third-party actions to full commit SHAs, use least-privilege tokens, never run untrusted PR code with secrets"
+level = "S1"
+when = ["ci_cd"]
+verify = "auto:workflows"
+asvs = ["V15.2"]
+refs = ["A03", "A08", "SLSA build"]
+
+[[control]]
+id = "SUP-04"
+domain = "Supply chain"
+title = "Automated dependency updates and scanning configured (Dependabot/Renovate + CI scan)"
+level = "S2"
+recommend = "S1"
+verify = "auto:dep-automation"
+asvs = ["V15.1.1"]
+refs = ["A03", "SSDF RV.1"]
+
+[[control]]
+id = "SUP-05"
+domain = "Supply chain"
+title = "Release artifacts/images built in CI with provenance or signatures (SLSA Build L2+), deployed by digest"
+level = "S3"
+when = ["containers", "published_artifacts"]
+verify = "evidence"
+asvs = ["V15.2"]
+refs = ["A08", "SLSA 1.2 Build L2", "SSDF PS.2"]
+
+# ---------------- Code ----------------
+[[control]]
+id = "CODE-01"
+domain = "Code analysis"
+title = "Semgrep SAST has no unresolved blocking findings"
+level = "S1"
+recommend = "S0"
+verify = "auto:semgrep"
+asvs = ["V1.2", "V1.5", "V15.3"]
+refs = ["A05", "SSDF PW.7"]
+
+[[control]]
+id = "CODE-02"
+domain = "Code analysis"
+title = "CodeQL (or equivalent dataflow SAST) runs in CI on the deploy branch with no open high/critical alerts"
+level = "S3"
+recommend = "S2"
+verify = "evidence"
+max_age = 30
+asvs = ["V15.3"]
+refs = ["SSDF PW.7"]
+
+# ---------------- Injection & input ----------------
+[[control]]
+id = "INJ-01"
+domain = "Injection"
+title = "Database and OS commands use parameterized APIs; no string-built SQL/NoSQL/shell with untrusted input"
+level = "S2"
+when = ["database", "shell_exec"]
+verify = "evidence"
+asvs = ["V1.2.4", "V1.2.5"]
+refs = ["A05"]
+
+[[control]]
+id = "INJ-02"
+domain = "Injection"
+title = "Context-aware output encoding; no unsanitized HTML sinks (innerHTML, dangerouslySetInnerHTML, |safe)"
+level = "S1"
+when = ["browser_app"]
+verify = "evidence"
+asvs = ["V1.2.1", "V1.3.1", "V3.2"]
+refs = ["A05"]
+
+[[control]]
+id = "INJ-03"
+domain = "Injection"
+title = "Server-side fetches of user-influenced URLs are allowlisted, block private/metadata ranges and re-validate redirects (SSRF)"
+level = "S2"
+when = ["outbound_fetch"]
+verify = "evidence"
+asvs = ["V1.3.6", "V13.2"]
+refs = ["A01", "API7"]
+
+[[control]]
+id = "INJ-04"
+domain = "Injection"
+title = "File uploads: size/count limits, content validation, randomized names, storage outside web root, no path traversal"
+level = "S2"
+when = ["file_upload"]
+verify = "evidence"
+asvs = ["V5.2", "V5.3"]
+refs = ["A01", "A05"]
+
+[[control]]
+id = "INJ-05"
+domain = "Injection"
+title = "No unsafe deserialization of untrusted data (pickle, yaml.load, Java/PHP native serialization)"
+level = "S2"
+verify = "evidence"
+asvs = ["V1.5"]
+refs = ["A08"]
+
+# ---------------- Authentication & sessions ----------------
+[[control]]
+id = "AUTH-01"
+domain = "Authentication"
+title = "Passwords hashed with Argon2id/scrypt/bcrypt (or auth delegated to a vetted IdP); breached-password check"
+level = "S2"
+when = ["auth"]
+verify = "evidence"
+asvs = ["V6.2", "V11.4.2"]
+refs = ["A07", "A04"]
+
+[[control]]
+id = "AUTH-02"
+domain = "Authentication"
+title = "Brute-force and credential-stuffing protection on login, signup, recovery and MFA endpoints"
+level = "S2"
+when = ["auth"]
+verify = "evidence"
+asvs = ["V6.3.1", "V2.4"]
+refs = ["A07", "API2"]
+
+[[control]]
+id = "AUTH-03"
+domain = "Authentication"
+title = "Account recovery uses single-use, expiring, high-entropy tokens; no user enumeration"
+level = "S2"
+when = ["auth"]
+verify = "evidence"
+asvs = ["V6.4", "V6.3.8"]
+refs = ["A07"]
+
+[[control]]
+id = "AUTH-04"
+domain = "Authentication"
+title = "MFA enforced for admin, privileged and operator accounts (app, cloud, registrar, GitHub)"
+level = "S2"
+when = ["admin_interface", "auth"]
+verify = "evidence"
+asvs = ["V6.5", "V6.3.3"]
+refs = ["A07"]
+
+[[control]]
+id = "AUTH-05"
+domain = "Authentication"
+title = "MFA available to all users; phishing-resistant factors for high-risk operations"
+level = "S3"
+when = ["auth"]
+verify = "evidence"
+asvs = ["V6.5", "V6.7"]
+refs = ["A07"]
+
+[[control]]
+id = "SESS-01"
+domain = "Sessions"
+title = "Session tokens: Secure/HttpOnly/SameSite cookies, rotated on login, invalidated server-side on logout; JWTs validate alg/iss/aud/exp"
+level = "S2"
+when = ["auth"]
+verify = "evidence"
+asvs = ["V3.3", "V7.2", "V7.4", "V9.1", "V9.2"]
+refs = ["A07"]
+
+[[control]]
+id = "SESS-02"
+domain = "Sessions"
+title = "CSRF protection for cookie-authenticated state-changing requests"
+level = "S2"
+when = ["auth"]
+verify = "evidence"
+asvs = ["V3.5.1"]
+refs = ["A01"]
+
+# ---------------- Authorization ----------------
+[[control]]
+id = "AZ-01"
+domain = "Authorization"
+title = "Authorization enforced server-side on every route and operation; deny by default"
+level = "S2"
+when = ["auth", "api"]
+verify = "evidence"
+asvs = ["V8.2.1", "V8.3.1"]
+refs = ["A01", "API5"]
+
+[[control]]
+id = "AZ-02"
+domain = "Authorization"
+title = "Object-level authorization (IDOR/BOLA) with automated negative tests: user A cannot read/modify user B's objects"
+level = "S2"
+when = ["auth"]
+verify = "evidence"
+asvs = ["V8.2.2"]
+refs = ["A01", "API1"]
+
+[[control]]
+id = "AZ-03"
+domain = "Authorization"
+title = "Tenant isolation enforced in the data layer (scoped queries/RLS) with automated cross-tenant negative tests"
+level = "S2"
+when = ["multi_tenant"]
+verify = "evidence"
+asvs = ["V8.2.2", "V8.4.1"]
+refs = ["A01", "API1"]
+
+[[control]]
+id = "AZ-04"
+domain = "Authorization"
+title = "Admin/privileged functions separated, least privilege, field-level (mass-assignment) controls, all actions audited"
+level = "S2"
+when = ["admin_interface", "api"]
+verify = "evidence"
+asvs = ["V8.2.3", "V8.3", "V15.3.3"]
+refs = ["A01", "API3", "API5"]
+
+# ---------------- API & abuse ----------------
+[[control]]
+id = "API-01"
+domain = "API"
+title = "Request schema validation with body size limits and strict types"
+level = "S2"
+when = ["api"]
+verify = "evidence"
+asvs = ["V2.2", "V4.1", "V4.2"]
+refs = ["API8"]
+
+[[control]]
+id = "API-02"
+domain = "API"
+title = "Rate limits and quotas per identity and per IP on expensive, auth and paid-third-party-backed endpoints"
+level = "S1"
+when = ["api"]
+verify = "evidence"
+asvs = ["V2.4.1"]
+refs = ["API4", "API6", "LLM10"]
+
+[[control]]
+id = "API-03"
+domain = "API"
+title = "Bounded work per request: pagination caps, query/regex/upload limits, timeouts, no unbounded fan-out"
+level = "S2"
+when = ["api"]
+verify = "evidence"
+asvs = ["V4.3.1", "V15.2.2"]
+refs = ["API4", "A10"]
+
+# ---------------- Browser ----------------
+[[control]]
+id = "WEB-01"
+domain = "Browser"
+title = "HTTPS only with HSTS; HTTP redirects to HTTPS"
+level = "S1"
+when = ["browser_app", "api"]
+verify = "evidence"
+asvs = ["V12.2.1", "V3.4.1"]
+refs = ["A04"]
+
+[[control]]
+id = "WEB-02"
+domain = "Browser"
+title = "Security headers: CSP (object-src 'none', base-uri, frame-ancestors), X-Content-Type-Options, Referrer-Policy"
+level = "S1"
+when = ["browser_app"]
+verify = "evidence"
+asvs = ["V3.4.3", "V3.4.4", "V3.4.5", "V3.4.6"]
+refs = ["A02"]
+
+[[control]]
+id = "WEB-03"
+domain = "Browser"
+title = "CORS uses an explicit origin allowlist; never reflects arbitrary origins with credentials"
+level = "S2"
+when = ["api"]
+verify = "evidence"
+asvs = ["V3.4.2"]
+refs = ["A02"]
+
+[[control]]
+id = "WEB-04"
+domain = "Browser"
+title = "Third-party scripts inventoried; SRI or self-hosting for external resources"
+level = "S3"
+when = ["browser_app"]
+verify = "evidence"
+asvs = ["V3.6.1"]
+refs = ["A08"]
+
+# ---------------- Data, crypto & privacy ----------------
+[[control]]
+id = "DATA-01"
+domain = "Data protection"
+title = "TLS for all external, service-to-service and database connections; certificates validated"
+level = "S2"
+verify = "evidence"
+asvs = ["V12.1", "V12.3"]
+refs = ["A04"]
+
+[[control]]
+id = "DATA-02"
+domain = "Data protection"
+title = "Sensitive data encrypted at rest with managed keys (KMS); key access least-privilege and logged"
+level = "S3"
+when = ["user_data", "database"]
+verify = "evidence"
+asvs = ["V11.1", "V11.3", "V14.2"]
+refs = ["A04"]
+
+[[control]]
+id = "DATA-03"
+domain = "Data protection"
+title = "Data inventory, minimization, retention limits and working user-data deletion/export"
+level = "S2"
+when = ["user_data"]
+verify = "evidence"
+asvs = ["V14.1", "V14.2"]
+refs = ["SSDF PO.1"]
+
+[[control]]
+id = "DATA-04"
+domain = "Data protection"
+title = "Database not publicly reachable; app uses least-privilege DB role; no shared superuser"
+level = "S2"
+when = ["database"]
+verify = "evidence"
+asvs = ["V13.2.2", "V13.2.3"]
+refs = ["A02"]
+
+[[control]]
+id = "DATA-05"
+domain = "Data protection"
+title = "Secrets and personal data are not logged; errors return generic messages without stack traces"
+level = "S2"
+verify = "evidence"
+asvs = ["V16.2.5", "V16.5.1", "V13.4"]
+refs = ["A09", "A10"]
+
+# ---------------- Infrastructure & availability ----------------
+[[control]]
+id = "INF-01"
+domain = "Infrastructure"
+title = "Production configuration hardened: debug off, default credentials removed, admin/metrics/db ports not public"
+level = "S1"
+verify = "evidence"
+asvs = ["V13.4.2", "V13.4.5"]
+refs = ["A02"]
+
+[[control]]
+id = "INF-02"
+domain = "Infrastructure"
+title = "Container images: non-root, minimal pinned base, no critical image/config findings (Trivy)"
+level = "S2"
+when = ["containers"]
+verify = "auto:trivy-config"
+asvs = ["V13.4", "V15.2.1"]
+refs = ["A02", "A03"]
+
+[[control]]
+id = "INF-03"
+domain = "Infrastructure"
+title = "Infrastructure-as-code misconfiguration scan clean (Trivy config / equivalent)"
+level = "S2"
+when = ["iac"]
+verify = "auto:trivy-config"
+asvs = ["V13.1"]
+refs = ["A02"]
+
+[[control]]
+id = "AVL-01"
+domain = "Availability"
+title = "Public origin is not directly reachable: CDN/managed platform in front AND origin locked to it (firewall allowlist, tunnel, or authenticated origin pulls)"
+level = "S1"
+when = ["browser_app", "api"]
+verify = "evidence"
+asvs = []
+refs = ["API4", "CISA SbD"]
+
+[[control]]
+id = "AVL-02"
+domain = "Availability"
+title = "Edge protections configured: WAF managed rules, bot protection and edge rate limiting on expensive/auth paths"
+level = "S2"
+when = ["api", "auth"]
+verify = "evidence"
+asvs = ["V2.4.1"]
+refs = ["API4", "API6"]
+
+[[control]]
+id = "AVL-03"
+domain = "Availability"
+title = "Spend controls: budget alerts and hard caps on cloud, serverless and paid APIs (LLM, SMS, email, maps)"
+level = "S2"
+recommend = "S1"
+verify = "evidence"
+asvs = []
+refs = ["API4", "LLM10"]
+
+[[control]]
+id = "AVL-04"
+domain = "Availability"
+title = "Bounded abuse/load test in an isolated environment demonstrates rate limits and graceful degradation"
+level = "S3"
+when = ["api", "browser_app"]
+verify = "evidence"
+max_age = 180
+asvs = []
+refs = ["API4"]
+
+# ---------------- CI/CD & GitHub ----------------
+[[control]]
+id = "CI-01"
+domain = "CI/CD"
+title = "Deploy branch protected: required reviews and required security-gate status check on the actual deploy path"
+level = "S2"
+when = ["ci_cd"]
+verify = "evidence"
+asvs = []
+refs = ["SSDF PO.3", "SLSA source"]
+
+[[control]]
+id = "CI-02"
+domain = "CI/CD"
+title = "Deploy credentials short-lived (OIDC) and scoped; protected environments with required reviewers for production"
+level = "S2"
+when = ["ci_cd"]
+verify = "evidence"
+asvs = ["V13.3"]
+refs = ["A08", "SSDF PO.5"]
+
+[[control]]
+id = "CI-03"
+domain = "CI/CD"
+title = "Every in-repo production deploy job runs only after the security gate passes (needs: security-gate or workflow_run success)"
+level = "S1"
+when = ["browser_app", "api", "published_artifacts", "platform_deploy"]
+verify = "auto:deploy-path"
+asvs = []
+refs = ["SSDF PO.3", "SLSA build"]
+
+[[control]]
+id = "CI-04"
+domain = "CI/CD"
+title = "Out-of-band deploys (platform git integrations, CLI deploys from laptops, branch-based Pages) disabled or gated by the same check"
+level = "S1"
+when = ["platform_deploy"]
+verify = "evidence"
+max_age = 180
+asvs = []
+refs = ["SSDF PO.3"]
+
+[[control]]
+id = "CI-05"
+domain = "CI/CD"
+title = "Enforcement proven: verify_enforcement.py reports ENFORCED and the canary run was blocked on the real CI"
+level = "S1"
+when = ["browser_app", "api", "published_artifacts", "platform_deploy"]
+verify = "evidence"
+max_age = 90
+asvs = []
+refs = ["SSDF PO.3", "CISA SbD"]
+
+# ---------------- AI / LLM / agents ----------------
+[[control]]
+id = "AI-01"
+domain = "AI and agents"
+title = "Untrusted content (users, web, files, tool output) is treated as data; LLM output is never executed or rendered unsafely"
+level = "S1"
+when = ["ai_llm"]
+verify = "evidence"
+asvs = ["V1.3.10"]
+refs = ["LLM01", "LLM05", "ASI01"]
+
+[[control]]
+id = "AI-02"
+domain = "AI and agents"
+title = "Agent tools least-privilege with scoped credentials; human approval for consequential or irreversible actions"
+level = "S2"
+when = ["ai_agent_tools"]
+verify = "evidence"
+asvs = ["V8.2"]
+refs = ["LLM06", "ASI02", "ASI03"]
+
+[[control]]
+id = "AI-03"
+domain = "AI and agents"
+title = "Exfiltration controls: egress allowlist, no auto-rendered external links/images with data, secrets never in prompts or context"
+level = "S2"
+when = ["ai_agent_tools"]
+verify = "evidence"
+asvs = []
+refs = ["LLM02", "LLM07", "ASI01"]
+
+[[control]]
+id = "AI-04"
+domain = "AI and agents"
+title = "Per-user and global token/cost limits with alerts for model usage"
+level = "S2"
+recommend = "S1"
+when = ["ai_llm"]
+verify = "evidence"
+asvs = []
+refs = ["LLM10"]
+
+[[control]]
+id = "AI-05"
+domain = "AI and agents"
+title = "Adversarial prompt-injection and tool-misuse regression suite runs in CI"
+level = "S3"
+when = ["ai_llm", "ai_agent_tools"]
+verify = "evidence"
+max_age = 90
+asvs = []
+refs = ["LLM01", "ASI01", "ASI02", "ASI05"]
+
+# ---------------- Payments & webhooks ----------------
+[[control]]
+id = "PAY-01"
+domain = "Payments"
+title = "Card data handled only by a hosted provider (Checkout/Elements); application never touches PAN"
+level = "S2"
+when = ["payments"]
+verify = "evidence"
+asvs = []
+refs = ["PCI DSS scope reduction"]
+
+[[control]]
+id = "PAY-02"
+domain = "Payments"
+title = "Webhooks verify signatures on the raw body, enforce timestamp tolerance, and process idempotently"
+level = "S2"
+when = ["webhooks", "payments"]
+verify = "evidence"
+asvs = ["V4.1.5"]
+refs = ["A08", "API10"]
+
+[[control]]
+id = "PAY-03"
+domain = "Payments"
+title = "Prices, amounts and entitlements computed server-side; business-logic limits on value transfer"
+level = "S2"
+when = ["payments"]
+verify = "evidence"
+asvs = ["V2.3"]
+refs = ["A06", "API6"]
+
+# ---------------- Logging, monitoring, incident response ----------------
+[[control]]
+id = "LOG-01"
+domain = "Logging"
+title = "Security events logged (auth success/failure, authz denials, admin actions, exceptions) in structured form"
+level = "S2"
+verify = "evidence"
+asvs = ["V16.2", "V16.3"]
+refs = ["A09"]
+
+[[control]]
+id = "LOG-02"
+domain = "Logging"
+title = "Alerting on security anomalies, error spikes and spend spikes reaches a person"
+level = "S2"
+verify = "evidence"
+asvs = ["V16.3"]
+refs = ["A09"]
+
+[[control]]
+id = "LOG-03"
+domain = "Logging"
+title = "Incident response runbook: contacts, credential revocation, rollback, user notification"
+level = "S2"
+verify = "evidence"
+asvs = []
+refs = ["SSDF RV.2", "RV.3"]
+
+[[control]]
+id = "LOG-04"
+domain = "Logging"
+title = "Audit logs tamper-resistant, access-controlled and retained per policy"
+level = "S3"
+verify = "evidence"
+asvs = ["V16.4"]
+refs = ["A09"]
+
+# ---------------- Recovery ----------------
+[[control]]
+id = "REC-01"
+domain = "Recovery"
+title = "Automated, encrypted, off-account backups of persistent data"
+level = "S2"
+when = ["database", "user_data"]
+verify = "evidence"
+asvs = ["V14.2"]
+refs = ["CISA SbD"]
+
+[[control]]
+id = "REC-02"
+domain = "Recovery"
+title = "Restore from backup tested end-to-end with measured RTO/RPO"
+level = "S2"
+when = ["database", "user_data"]
+verify = "evidence"
+max_age = 180
+asvs = []
+refs = ["CISA SbD"]
+
+[[control]]
+id = "REC-03"
+domain = "Recovery"
+title = "Deployment rollback procedure documented and known to work"
+level = "S1"
+verify = "evidence"
+asvs = []
+refs = ["SSDF PS.3"]
+
+# ---------------- Testing & vulnerability management ----------------
+[[control]]
+id = "TEST-01"
+domain = "Testing"
+title = "Security regression tests (authn/authz/tenant negative cases, fixed vulns) run in CI"
+level = "S2"
+when = ["auth", "multi_tenant"]
+verify = "evidence"
+max_age = 90
+asvs = ["V15.1"]
+refs = ["SSDF PW.8", "RV.1"]
+
+[[control]]
+id = "TEST-02"
+domain = "Testing"
+title = "DAST baseline (OWASP ZAP) against an authorized, isolated staging environment"
+level = "S3"
+recommend = "S2"
+when = ["browser_app", "api"]
+verify = "evidence"
+max_age = 90
+asvs = []
+refs = ["SSDF PW.8"]
+
+[[control]]
+id = "TEST-03"
+domain = "Testing"
+title = "Comprehensive audit (this skill's audit mode or external pentest) before first launch and after major change"
+level = "S3"
+verify = "evidence"
+max_age = 365
+asvs = []
+refs = ["SSDF PW.7"]
+
+[[control]]
+id = "VM-01"
+domain = "Vulnerability management"
+title = "Vulnerability intake (SECURITY.md/contact) and remediation SLAs: critical 7d, high 30d"
+level = "S2"
+verify = "evidence"
+asvs = []
+refs = ["SSDF RV.1", "RV.2"]

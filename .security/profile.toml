@@ -1,0 +1,79 @@
+[project]
+name = "ArkLoom Web"
+owner = "Yinon Coscas"
+description = "Public static site, hosted contact form and aggregate interaction analytics"
+
+[classification]
+reviewed_at = "2026-12-03"
+
+[factors]
+internet_exposure = "public"
+user_data = "basic"
+payments = "none"
+
+[features]
+browser_app = true
+api = true
+ci_cd = true
+published_artifacts = true
+platform_deploy = true
+
+[deploy]
+method = "github-actions"
+branch = "main"
+environment = "production"
+github_repo = "yinon1995/arkloom-web"
+
+[evidence.GOV-03]
+status = "verified"
+evidence = "Yinon Coscas is the named owner. There are no active risk exceptions in .security/exceptions.toml."
+verified_at = "2026-12-03"
+verified_by = "Repository review"
+
+[evidence.INJ-02]
+status = "verified"
+evidence = "Templates encode dynamic text and attributes, the hero adds icons through DOM APIs, and release targets use an explicit GitHub Release URL allowlist."
+verified_at = "2026-12-03"
+verified_by = "Code review and npm test"
+
+[evidence.INJ-05]
+status = "verified"
+evidence = "The only request content parser is JSON.parse on a bounded UTF-8 body. Data is compared against fixed enumerations before binding writes."
+verified_at = "2026-12-03"
+verified_by = "Worker review and npm test"
+
+[evidence.API-01]
+status = "verified"
+evidence = "Worker tests reject oversized bodies, extra fields, unknown event dimensions, invalid paths and origins, malformed JSON and non-JSON requests."
+verified_at = "2026-12-03"
+verified_by = "test/analytics.test.mjs"
+
+[evidence.API-03]
+status = "verified"
+evidence = "The endpoint bounds request-body size and read time and processes at most two allowlisted rows per request. It performs no network fetches or arbitrary queries."
+verified_at = "2026-12-03"
+verified_by = "Worker review and npm test"
+
+[evidence.WEB-03]
+status = "verified"
+evidence = "Worker rejects absent or unapproved origins and cross-site browser requests without CORS response headers or a redirect."
+verified_at = "2026-12-03"
+verified_by = "test/analytics.test.mjs"
+
+[evidence.WEB-02]
+status = "verified"
+evidence = "Cloudflare local runtime served the tested production artifact with CSP, HSTS, nosniff, frame and referrer controls. Isolated Chromium ran scripts without CSP violations. Public edge response verification remains required."
+verified_at = "2026-12-03"
+verified_by = "Production artifact and preview runtime verification"
+
+[evidence.LOG-03]
+status = "verified"
+evidence = "README Rollback and incidents lists the named response owner, report path, credential revocation, artifact review, rollback and notification."
+verified_at = "2026-12-03"
+verified_by = "Repository review"
+
+[evidence.VM-01]
+status = "verified"
+evidence = "README Rollback and incidents identifies the approved private contact form and critical/high remediation deadlines. Local Formspree delivery was confirmed by the mailbox owner."
+verified_at = "2026-12-03"
+verified_by = "Repository review and recorded inbox confirmation"

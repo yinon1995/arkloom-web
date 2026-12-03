@@ -1,0 +1,98 @@
+% !TEX program = lualatex
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec,amsmath,amssymb,xcolor,tikz}
+\usepackage{polyglossia}
+\setdefaultlanguage{hebrew}
+\setotherlanguage{english}
+\newfontfamily\hebrewfont[
+  Path=fonts/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold, Script=Hebrew
+]{DavidLibre}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{182942}
+\definecolor{accent}{HTML}{175C78}
+\definecolor{muted}{HTML}{4B5D71}
+\definecolor{rule}{HTML}{C8D9E3}
+\definecolor{soft}{HTML}{EFF6FA}
+\definecolor{fillarea}{HTML}{C9E4E9}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.42em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\NewDocumentEnvironment{mathnote}{+b}{
+  \par\vspace{4pt}
+  \begin{english}
+  \setlength{\fboxsep}{8pt}
+  \noindent\fcolorbox{rule}{soft}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \begin{hebrew}#1\end{hebrew}
+    \end{minipage}}
+  \end{english}
+  \par\vspace{2pt}
+}{}
+\newcommand{\topic}[2]{%
+  \par\vspace{.3em}{\Large\bfseries\color{accent}\textenglish{#1}\quad\color{ink}#2\par}%
+}
+
+\begin{document}
+\color{ink}
+{\small\bfseries\color{accent} דף לימוד \enspace / \enspace חשבון דיפרנציאלי ואינטגרלי\par}
+\vspace{.55em}
+{\fontsize{31}{36}\selectfont\bfseries חקירת פונקציה\par}
+{\large\color{muted} מהנגזרת אל נקודות הקיצון, ומהגרף אל השטח\par}
+\vspace{.25em}
+{\color{rule}\rule{\linewidth}{.7pt}\par}
+נתונה הפונקציה \(f(x)=x^3-3x\). נשתמש בנגזרת כדי לתאר את צורת הגרף,
+ובאינטגרל כדי לחשב את השטח שבינו לבין ציר ה־\(x\).
+
+\topic{01}{עלייה, ירידה ונקודות קיצון}
+\begin{mathnote}
+\textbf{כלל העבודה.} כאשר הנגזרת חיובית בקטע, הפונקציה עולה בו.
+כאשר הנגזרת שלילית, הפונקציה יורדת.
+\[
+  f'(x)=3(x^2-1)
+\]
+\end{mathnote}
+הנגזרת מתאפסת ב־\(x=-1\) וב־\(x=1\). היא חיובית מחוץ לקטע שביניהם
+ושלילית בתוכו. לכן \((-1,2)\) היא נקודת מקסימום מקומי,
+ו־\((1,-2)\) היא נקודת מינימום מקומי.
+
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[x=2.32cm,y=.59cm,font=\small]
+  \draw[step=1,rule,very thin] (-2.3,-3) grid (2.3,3);
+  \path[fill=fillarea]
+    (-1.732,0) -- plot[domain=-1.732:1.732,samples=95] (\x,{\x*\x*\x-3*\x}) -- cycle;
+  \draw[->,muted] (-2.38,0)--(2.38,0) node[right] {$x$};
+  \draw[->,muted] (0,-3.12)--(0,3.10) node[above] {$y$};
+  \draw[accent,line width=1.45pt,smooth,domain=-2.08:2.08,samples=110]
+    plot (\x,{\x*\x*\x-3*\x});
+  \fill[accent] (-1,2) circle (2pt) node[above left=2pt] {$(-1,2)$};
+  \fill[accent] (1,-2) circle (2pt) node[below right=2pt] {$(1,-2)$};
+  \fill[ink] (-1.732,0) circle (1.4pt) node[above left=2pt] {$-\sqrt3$};
+  \fill[ink] (1.732,0) circle (1.4pt) node[below right=2pt] {$\sqrt3$};
+  \node[above right=1pt,accent] at (1.91,2.02) {$f(x)$};
+\end{tikzpicture}
+\end{english}
+\par
+{\small\color{muted} הגרף של הפונקציה. שני החלקים המוצללים נמצאים משני צדי ציר ה־\(x\).}
+\end{center}
+
+\topic{02}{מאינטגרל לשטח}
+נקודות החיתוך עם הציר הן \(x=-\sqrt3,0,\sqrt3\).
+בקטע הימני הגרף נמצא מתחת לציר, והפונקציה אי־זוגית,
+כך ששני השטחים המוצללים שווים.
+\begin{mathnote}
+\textbf{דוגמה פתורה.} מחשבים את השטח בקטע הימני לפי ההפרש בין הציר לגרף,
+ומכפילים בשתיים.
+\[
+ A=2\int_0^{\sqrt3}(3x-x^3)\,dx
+  =2\left[\frac{3x^2}{2}-\frac{x^4}{4}\right]_0^{\sqrt3}
+  =\frac92
+\]
+\end{mathnote}
+\end{document}

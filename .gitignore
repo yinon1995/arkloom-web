@@ -1,0 +1,10 @@
+/dist/
+/node_modules/
+/.cloudflare/
+/.wrangler/
+/.dev.vars*
+/.env*
+__pycache__/
+.claude/
+.codex/
+.aws/
