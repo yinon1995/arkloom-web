@@ -110,7 +110,7 @@ button { font: inherit; color: inherit; }
 }
 .tags--quiet .tag { border-color: var(--line); color: var(--faint); }
 .tag[data-state='testing'] { border-color: var(--line-strong); color: var(--muted); }
-.chip { display: inline-grid; place-items: center; min-width: 26px; height: 18px; padding: 0 5px; background: color-mix(in srgb, var(--tile, #15140f) 72%, #15140f); color: #fff; font-family: var(--f-mono); font-size: 10px; font-weight: 600; letter-spacing: .06em; }
+.chip { display: inline-grid; place-items: center; min-width: 26px; height: 18px; padding: 0 5px; background: var(--chip-bg, color-mix(in srgb, var(--tile, #15140f) 72%, #15140f)); color: #fff; font-family: var(--f-mono); font-size: 10px; font-weight: 600; letter-spacing: .06em; }
 .chip bdi { font-family: var(--f-mono); }
 .media-label { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; background: color-mix(in srgb, var(--bg) 86%, transparent); border: 1px dashed var(--line-strong); font-size: 11.5px; font-weight: 500; letter-spacing: .04em; color: var(--muted); }
 .media-label::before { content: ''; width: 6px; height: 6px; border: 1px solid currentColor; transform: rotate(45deg); }
@@ -257,7 +257,7 @@ button { font: inherit; color: inherit; }
 .card:hover .card__body > .tile { transform: translateY(-4px); }
 .card__name { font-size: clamp(26px, 2.2vw, 31px); line-height: 1.1; letter-spacing: -.015em; color: var(--ink-strong); }
 .card__name .latin { font-size: .42em; font-stretch: 125%; font-weight: 700; letter-spacing: .02em; color: var(--tile); vertical-align: .3em; margin-inline-start: 4px; filter: saturate(1.1) brightness(.9); }
-.card--icon .card__name .latin { color: var(--muted); filter: none; }
+.card--icon .card__name .latin { color: var(--card-alias, var(--muted)); filter: none; }
 .card__text { color: var(--muted); font-size: 15.5px; line-height: 1.6; max-width: 30em; }
 .card__more { margin-top: auto; padding-top: 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; letter-spacing: .08em; color: var(--ink); }
 .card--compact .card__media { aspect-ratio: 16 / 8; }

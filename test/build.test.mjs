@@ -44,7 +44,7 @@ test('the collection and hero link to all six products with the corresponding na
     if (route === '') {
       const hero = JSON.parse(html.match(/id="hero-data">([^<]+)<\/script>/)[1]);
       assert.deepEqual(hero.map(({ slug, name, src }) => [slug, name, src]),
-        products.map(({ slug, name }) => [slug, name, `assets/products/${slug}-icon-256.webp`]));
+        products.map(({ slug, name, iconVariant }) => [slug, name, `assets/products/${slug}-icon-${iconVariant ? iconVariant + '-' : ''}256.webp`]));
     }
   }
 });
