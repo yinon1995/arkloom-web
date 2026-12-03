@@ -24,7 +24,11 @@ export function preparePage(html, route, config, assetName) {
 <meta property="og:url" content="${canonical}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ArkLoom">
-<meta property="og:image" content="${config.origin}/assets/${assetName('brand/arkloom-social.png')}">
+<meta property="og:image" content="${config.origin}/assets/${assetName('brand/arkloom-social.png')}">${route === '' ? `
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="סמל ArkLoom ושם הסטודיו">` : ''}
 <meta name="twitter:card" content="summary_large_image">
 <script defer src="/assets/${assetName('js/beacon.js')}" data-rum-token="${config.token}"></script>
 </head>`);
