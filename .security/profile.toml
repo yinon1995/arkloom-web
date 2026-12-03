@@ -29,7 +29,7 @@ github_repo = "yinon1995/arkloom-web"
 
 [evidence.GOV-03]
 status = "verified"
-evidence = "Yinon Coscas is the named owner. There are no active risk exceptions in .security/exceptions.toml."
+evidence = "Yinon Coscas is the named owner. Project-specific exceptions and their owner approvals are tracked in .security/exceptions.toml."
 verified_at = "2026-12-03"
 verified_by = "Repository review"
 
@@ -135,3 +135,15 @@ status = "verified"
 evidence = "The protected deploy workflow captures the active version before publication. An isolated API rehearsal ran the same recovery routine used after failed publication or smoke tests, restored 100% prior traffic, disabled a failed first launch and refused to undo another run. Live provider authorization and live route verification remain deployment checks."
 verified_at = "2026-12-03"
 verified_by = "test/cloudflare-release.test.mjs and release workflow review"
+
+[evidence.REC-01]
+status = "verified"
+evidence = "The owner scoped website backup to public site source. The existing daily workstation timer successfully encrypted main outside the hosting accounts using AES-256-GCM, with a protected private key and 31-day retention. Contact correspondence stays with the designated providers."
+verified_at = "2026-12-03"
+verified_by = "Private workstation restore record and Operations verification in docs/IMPLEMENTATION_HANDOFF.md"
+
+[evidence.REC-02]
+status = "verified"
+evidence = "An independent clone from the encrypted backup restored exact public main 8bd530778195f17e4c4ad50f1e13cbca3d1595c4 and a synthetic fixture, passed Git integrity checks and took 0.80 seconds. The tested snapshot was 2.04 seconds old. The normal recovery point depends on the daily workstation timer. The owner scoped private correspondence out of website recovery."
+verified_at = "2026-12-03"
+verified_by = "Private workstation restore record and Operations verification in docs/IMPLEMENTATION_HANDOFF.md"

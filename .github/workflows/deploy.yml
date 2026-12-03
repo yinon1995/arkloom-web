@@ -80,8 +80,12 @@ jobs:
             sleep 20
           done
           exit 1
+  provider-preflight:
+    needs: [gate, independent-review]
+    if: github.ref == 'refs/heads/main' && vars.ARKLOOM_LAUNCH_APPROVED == '1'
+    uses: ./.github/workflows/verify-analytics.yml
   deploy:
-    needs: [gate, build, independent-review]
+    needs: [gate, build, independent-review, provider-preflight]
     if: github.ref == 'refs/heads/main' && vars.ARKLOOM_LAUNCH_APPROVED == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
