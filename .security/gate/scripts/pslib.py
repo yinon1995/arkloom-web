@@ -111,6 +111,44 @@ def normalize_factors(raw: dict) -> tuple[dict, list[str]]:
     return f, errors
 
 
+# Annual exceptions cover operational evidence gaps only; no scanner fingerprints.
+INFORMATIONAL_RESIDUALS = frozenset({
+    "SEC-03", "CI-02", "WEB-01", "DATA-03", "AZ-04", "CI-04",
+    "AVL-02", "AVL-03", "LOG-01", "LOG-02",
+})
+
+
+def informational_site(profile):
+    mode = profile.get("governance", {}).get("website_mode")
+    if mode not in ("static", "managed_contact_analytics"):
+        return False
+    if profile.get("governance", {}).get("maintainer_mode") != "solo":
+        return False
+    factors, errors = normalize_factors(profile.get("factors", {}))
+    allowed = dict(FACTOR_DEFAULTS, internet_exposure="public")
+    if mode == "managed_contact_analytics":
+        allowed["user_data"] = factors["user_data"]
+    features = profile.get("features", {})
+    permitted = {"browser_app", "ci_cd", "published_artifacts", "platform_deploy"}
+    if mode == "managed_contact_analytics":
+        permitted.add("api")
+    return (not errors and factors == allowed and factors["user_data"] in ("none", "basic")
+            and all(isinstance(v, bool) and (not v or k in permitted) for k, v in features.items()))
+
+
+def exception_days(profile, level, entry, control):
+    owner = profile.get("project", {}).get("owner")
+    if (level in ("S1", "S2") and informational_site(profile) and control
+            and control["verify"] == "evidence" and control["status"] == "not_tested"
+            and entry.get("applies_to") in INFORMATIONAL_RESIDUALS
+            and entry.get("kind") == "accepted_risk" and owner
+            and entry.get("owner") == entry.get("approved_by") == owner
+            and all(isinstance(entry.get(k), str) and entry[k].strip()
+                    for k in ("authorization_record", "tracking", "compensating_controls"))):
+        return 365
+    return EXCEPTION_MAX_DAYS[level]
+
+
 def classify(raw_factors: dict) -> tuple[str, list[str], list[str]]:
     """Deterministic risk classification. Returns (level, reasons, errors)."""
     f, errors = normalize_factors(raw_factors)

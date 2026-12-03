@@ -5,6 +5,7 @@ description = "Public static site, hosted contact form and aggregate interaction
 
 [governance]
 maintainer_mode = "solo"
+website_mode = "managed_contact_analytics"
 
 [classification]
 reviewed_at = "2026-12-03"

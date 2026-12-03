@@ -71,7 +71,7 @@ Before approval, retain private evidence for provider deployment paths and privi
 
 ### Controlled first launch
 
-This decision applies only to this S2 catalogue. The dated residual-risk entries expire on 17 December 2026. The owner completes the approval fields on the protected PR. Entries describe limitations and retain their accepted-risk status in the gate output.
+This decision applies only to this S2 catalogue. On 3 December 2026, Yinon Coscas explicitly authorized the ten existing operational exceptions through 3 December 2027 and delegated transcription to Codex on PR #2. Credential expiry and mandatory preflight and live checks keep their original schedules. Entries describe limitations and retain their accepted-risk status in the gate output.
 
 1. **Before publication.** Require the security gate, reviewed commit, independent CodeQL, tests, scanned build, recovery rehearsal and protected GitHub environments. Keep the launch variable unset during bootstrap. After merge, manually dispatch **Verify analytics reader** on main. It reads the Worker account/deployment state and queries both analytics APIs. Neither job publishes. Only after success, set the existing launch switch and dispatch **deploy-production** on the same reviewed main revision. Every automatic publication also depends on successful credential checks.
 2. **Immediately after publication.** Automated smoke checks the commit, anonymous routes, private-path 404s, HTTP upgrade, HTTPS headers and rejected cross-origin writes. Critical failure restores the prior version or disables the first public route. Complete the existing live browser, beacon, donation-event and synthetic inbox checks. Keep acceptance open until observed.

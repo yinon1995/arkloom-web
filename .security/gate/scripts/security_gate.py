@@ -396,7 +396,7 @@ class Gate:
                     c["status"], c["detail"] = self.evidence_status(c, record)
 
         # ---- exceptions
-        exc_applied, exc_rejected = self.apply_exceptions(controls, level)
+        exc_applied, exc_rejected = self.apply_exceptions(controls, level, prof)
 
         # ---- finding disposition
         thr = BLOCK_AT[level]
@@ -497,7 +497,7 @@ class Gate:
             return "not_tested", f"evidence stale ({age}d > {c['max_age']}d)"
         return "verified", f"{ev['evidence']} (by {ev['verified_by']}, {d})"
 
-    def apply_exceptions(self, controls, level):
+    def apply_exceptions(self, controls, level, profile):
         p = self.repo / ".security" / "exceptions.toml"
         applied, rejected = [], []
         if not p.exists():
@@ -522,8 +522,9 @@ class Gate:
                 rejected.append({"id": eid, "reason": "bad dates"}); continue
             if exp < self.today:
                 rejected.append({"id": eid, "reason": f"expired {exp}"}); continue
-            if (exp - appr).days > pslib.EXCEPTION_MAX_DAYS[level]:
-                rejected.append({"id": eid, "reason": f"lifetime exceeds {pslib.EXCEPTION_MAX_DAYS[level]}d for {level}"}); continue
+            limit = pslib.exception_days(profile, level, e, by_id.get(e["applies_to"]))
+            if appr > self.today or exp < appr or (exp - appr).days > limit:
+                rejected.append({"id": eid, "reason": f"invalid approval period (maximum {limit}d for {level})"}); continue
             if e["kind"] == "accepted_risk" and level in ("S2", "S3") and not e.get("compensating_controls"):
                 rejected.append({"id": eid, "reason": "S2/S3 accepted risk needs compensating_controls"}); continue
             tgt = e["applies_to"]
