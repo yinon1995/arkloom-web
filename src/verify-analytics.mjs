@@ -34,8 +34,12 @@ assert.ok(Array.isArray(pages), 'RUM dataset not readable');
 assert.ok(pages.length <= 1, 'Multiple Web Analytics sites reported for the production host');
 const sql = await query('analytics/sql', {
   scope: { accountTag: account }, time_range: { start: from, end: until },
-  query: 'SELECT count() AS observed FROM events.analyticsEngine.arkloom_web_events FORMAT JSON',
+  query: 'SELECT count() AS observed, countIf(blob1 = \'donation_click\') AS donations FROM events.analyticsEngine.arkloom_web_events FORMAT JSON',
 });
 const observed = sql.data?.[0]?.observed;
 assert.ok(observed != null && /^\d+$/.test(String(observed)), 'Event dataset did not return a count');
 console.log('Reader authorized. Last 24h: page views %s, observed event rows %s.', pages[0]?.count ?? 0, observed);
+
+const donations = sql.data[0].donations;
+assert.ok(donations != null && /^\d+$/.test(String(donations)), 'Missing donation-click count');
+console.log('Observed donation-click rows in the last 24h: %s', donations);
