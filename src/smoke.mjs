@@ -8,6 +8,13 @@ const request = (path, options) => fetch(new URL(path, origin), {
   redirect: 'manual', signal: AbortSignal.timeout(15_000), ...options,
 });
 
+// Start with a credential-free HTTP GET so HSTS in a browser cannot mask an edge misconfiguration.
+const insecure = new URL('/about/', origin);
+insecure.protocol = 'http:';
+const upgrade = await request(insecure);
+assert.ok([301, 302, 307, 308].includes(upgrade.status), 'HTTP must redirect to HTTPS');
+assert.equal(new URL(upgrade.headers.get('Location'), insecure).href, origin + '/about/');
+
 const routes = ['/', '/apps/', '/about/', '/support/', '/privacy/', ...products.map(({ slug }) => `/apps/${slug}/`)];
 for (const route of routes) {
   const response = await request(route);
@@ -16,7 +23,9 @@ for (const route of routes) {
   assert.match(response.headers.get('Content-Security-Policy') ?? '', /frame-ancestors 'none'/, route);
   assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff', route);
   assert.equal(response.headers.get('X-Frame-Options'), 'DENY', route);
-  assert.ok(response.headers.get('Strict-Transport-Security'), route);
+  const hsts = response.headers.get('Strict-Transport-Security') ?? '';
+  const duration = hsts.match(/(?:^|;)\s*max-age=(\d+)\s*(?:;|$)/i);
+  assert.ok(duration && Number(duration[1]) >= 31536000, 'Expected one-year HSTS on ' + route);
   const html = await response.text();
   assert.ok(html.includes(`rel="canonical" href="${origin}${route}"`), route);
   assert.equal((html.match(/data-cf-beacon/g) ?? []).length, 1, route);

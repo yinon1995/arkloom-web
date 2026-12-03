@@ -31,7 +31,7 @@ Smaller WebP renditions reduce thumbnail transfers while retaining approved sour
 
 The founder confirmed Workers Free. GitHub returned the expected production secret name, and the account variable matched the connected Cloudflare account. GitHub does not return secret values. The founder reported Workers Scripts Edit with a 90-day expiry. Actual publishing authorization must be verified inside the protected production environment.
 
-The connector successfully queried both RUM GraphQL and unified Analytics Engine SQL. Both prelaunch reads returned zero rows. Cloudflare subsequently confirmed the account subdomain arkloom.workers.dev. The configured Worker origin is https://arkloom-web.arkloom.workers.dev. The production GitHub environment requires founder review, prevents self-review and administrator bypass, and permits only main. Production site configuration, independent reader verification, and public traffic evidence are pending.
+The connector successfully queried both RUM GraphQL and unified Analytics Engine SQL. Both prelaunch reads returned zero rows. Cloudflare subsequently confirmed the account subdomain arkloom.workers.dev. The configured Worker origin is https://arkloom-web.arkloom.workers.dev. The production GitHub environment requires founder review, prevents self-review and administrator bypass, and permits only main. GitHub confirms the dedicated reader secret is present in analytics-readonly. Runtime verification requires the reviewed workflow on main and the site tag. The public smoke test checks an actual HTTP-to-HTTPS redirect and a one-year HSTS policy. Production site configuration, runtime verification, and public traffic evidence remain pending.
 
 ### Before the first approved production deployment
 
