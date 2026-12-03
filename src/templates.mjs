@@ -268,8 +268,8 @@ function productCard(p, paths, { compact = false } = {}) {
       <div class="card__body">
         ${p.mediaKind === 'icon' ? '' : tileImg(p, paths, 72)}
         <h3 class="card__name">${p.name} <bdi lang="en" class="latin">${p.alias}</bdi></h3>
-        <p class="card__text">${copy(p.card)}</p>
         <div class="tags">${stageTag(p)}</div>
+        <p class="card__text">${copy(p.card)}</p>
         <div class="tags tags--quiet">${platformTags(p)}</div>
         <span class="card__more">לעמוד היישום ${icon.arrow}</span>
       </div>
@@ -331,7 +331,7 @@ function studioSection(paths, { num = '04' } = {}) {
       </div>
       <div class="studio__copy">
         <h2 class="display" data-reveal>כל יישום, <em class="serif">משימה משלו</em>.</h2>
-        <p class="lead" data-reveal>אנחנו מתחילים ממשימה יומיומית ומתכננים כלי שלוקח אותה עד לתוצאה שימושית. קובצי המקור והתוצרים נשארים במחשב שלכם.</p>
+        <p class="lead" data-reveal>כל יישום מתחיל במשימה יומיומית ובשאלה מה יעזור להשלים אותה. קובצי המקור והתוצרים נשארים במחשב שלכם.</p>
         <div class="actions" data-reveal>
           <a class="btn btn--primary" href="${paths.about}"><span>על הפרויקט</span></a>
           <a class="btn" href="${paths.support}">${icon.heart}<span>תמיכה בפרויקט</span></a>
@@ -713,7 +713,7 @@ export const aboutPage = () => page({
       ${[
         ['התקנה עצמאית', 'מתקינים כל יישום בנפרד ומשתמשים בו בלי חשבון.'],
         ['עבודה במחשב', 'העבודה מתבצעת במחשב ויכולה להימשך גם בלי חיבור לרשת.'],
-        ['בלי תלות בבינה מלאכותית', 'היישומים יפעלו ללא מודל בינה מלאכותית. אם יתווסף מודל, הוא ירוץ במחשב.'],
+        ['בלי מנוי לשירותי בינה מלאכותית', 'גם ביישומים שמתוכננים לזהות דיבור ולעבד הקלטות, המטרה היא שהעיבוד ייעשה במחשב שלכם.'],
         ['גישה מלאה', 'כל אפשרויות העבודה והייצוא יהיו פתוחות לכולם בחינם.'],
       ].map(([t, d], i) => `
       <div class="cell" data-reveal style="--i:${i}">
@@ -814,7 +814,7 @@ export const supportPage = () => page({
     ${caption('04', 'עוד דרכים לעזור', '')}
     <div class="cells cells--3">
       ${[
-        ['לספר לאחרים', 'אפשר לשתף את הפרויקט עם מי שמכינים מבחנים או כותבים מסמכים בעברית עם נוסחאות.'],
+        ['לספר לאחרים', 'אפשר לשתף את האוסף עם מי שמחפשים כלים לעבודה בעברית. אם אחד היישומים הזכיר לכם צורך של חברים או עמיתים, שלחו להם קישור לעמוד שלו.'],
         ['לנסות גרסאות ראשונות', 'כשתתפרסם גרסה, אפשר לנסות אותה במשימה אמיתית ולספר מה עבד ומה עדיין דורש שיפור.'],
         ['לעקוב אחר הפיתוח', 'בעמוד של כל יישום מופיעים שלב הפיתוח והגרסאות הזמינות.'],
       ].map(([t, d], i) => `
