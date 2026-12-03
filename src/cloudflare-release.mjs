@@ -22,6 +22,15 @@ export function accountApi(account, token, send = fetch) {
   };
 }
 
+function deploymentId(value) {
+  assert.ok(typeof value === 'string' && value.length === 36 && id.test(value), 'Invalid Cloudflare identifier');
+  // Persist only a canonical representation constructed from the UUID's 16 bytes.
+  const bytes = Buffer.from(value.replaceAll('-', ''), 'hex');
+  assert.equal(bytes.length, 16);
+  return [bytes.subarray(0, 4), bytes.subarray(4, 6), bytes.subarray(6, 8),
+    bytes.subarray(8, 10), bytes.subarray(10)].map(part => part.toString('hex')).join('-');
+}
+
 async function active(api) {
   const result = await api(script + '/deployments', undefined, true);
   if (result === null) return null;
@@ -29,7 +38,7 @@ async function active(api) {
   assert.ok(latest && id.test(latest.id) && latest.versions?.length === 1 &&
     latest.versions[0].percentage === 100 && id.test(latest.versions[0].version_id),
   'Expected one active version receiving all traffic');
-  return { deployment: latest.id, version: latest.versions[0].version_id };
+  return { deployment: deploymentId(latest.id), version: deploymentId(latest.versions[0].version_id) };
 }
 
 export async function capture(api) {
@@ -39,7 +48,7 @@ export async function capture(api) {
   if (previous) {
     const route = await api(script + '/subdomain');
     assert.ok(typeof route.enabled === 'boolean' && route.previews_enabled === false, 'Unexpected existing route settings');
-    return { ...previous, enabled: route.enabled };
+    return { ...previous, enabled: route.enabled === true };
   }
   return null;
 }
@@ -89,5 +98,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     message = await recover(api, JSON.parse(await readFile(store, 'utf8')), label);
   }
   console.log(message);
-  await appendFile(process.env.GITHUB_STEP_SUMMARY, message + '\n');
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, 'Cloudflare ' + command + ' completed for ' + label + '\n');
 }
