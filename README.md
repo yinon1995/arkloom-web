@@ -71,3 +71,7 @@ Provider download counts may be aggregated by product and platform using GitHub 
 - Parent identity: the founder-approved Renaissance A monogram, using the clean hand-traced SVG from `ArkLoom_Logo_Pack.zip` (ink-black geometry). `public/assets/brand/arkloom-mark.svg` is the navigation/footer mark; CSS supplies the active theme's ink color. `public/assets/favicon.svg` uses the same geometry with system-theme contrast. The Archivo wordmark and existing hero composition are preserved. The original engraving and other colorways remain in the supplied asset pack; only the web-ready mark is shipped.
 
 The security gate includes the OWASP Application Security Verification Standard 5.0.0 requirements table. OWASP and the ASVS contributors publish it under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The table is redistributed unchanged from the gate distribution. [Upstream project and acknowledgements](https://github.com/OWASP/ASVS)
+
+### Cache behavior on release
+
+The normal build emits content-hashed copies under `/assets/v/`. Templates resolve asset names during the build, including responsive images, hero data, font preloads and social metadata. esbuild rewrites local CSS dependencies and bundles module imports, so changing a dependency changes its entry URL. Existing unversioned file links remain available for bookmarks and revalidate. HTML and missing files revalidate on each visit. Successful hashed assets can be reused for one year. The production smoke test checks both policies on the public host on every deployment.

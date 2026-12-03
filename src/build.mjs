@@ -4,20 +4,12 @@ import { join } from 'node:path';
 import { products, validateReleases } from './catalogue.mjs';
 import { homePage, appsPage, productPage, aboutPage, supportPage, privacyPage, notFoundPage } from './templates.mjs';
 import { preparePage, productionConfig, productionHeaders } from './production.mjs';
+import { fingerprintAssets } from './fingerprint.mjs';
 
 const output = fileURLToPath(new URL('../dist/', import.meta.url));
 const assets = fileURLToPath(new URL('../public/assets/', import.meta.url));
 const production = productionConfig();
 validateReleases(products);
-
-const pages = [
-  ['', homePage()],
-  ['apps', appsPage()],
-  ['about', aboutPage()],
-  ['support', supportPage()],
-  ['privacy', privacyPage()],
-  ...products.map((product) => ['apps/' + product.slug, productPage(product)]),
-];
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
@@ -43,13 +35,23 @@ await mkdir(join(output, 'assets/vendor'), { recursive: true });
 await writeFile(join(output, 'assets/vendor/lenis.mjs'), lenis);
 await cp(join(lenisDir, 'LICENSE'), join(output, 'assets/vendor/lenis-LICENSE.txt'));
 
+const assetName = await fingerprintAssets(join(output, 'assets'));
+const pages = [
+  ['', homePage(assetName)],
+  ['apps', appsPage(assetName)],
+  ['about', aboutPage(assetName)],
+  ['support', supportPage(assetName)],
+  ['privacy', privacyPage(assetName)],
+  ...products.map((product) => ['apps/' + product.slug, productPage(product, assetName)]),
+];
+
 for (const [route, html] of pages) {
   const directory = join(output, route);
   await mkdir(directory, { recursive: true });
-  await writeFile(join(directory, 'index.html'), preparePage(html, route, production));
+  await writeFile(join(directory, 'index.html'), preparePage(html, route, production, assetName));
 }
 
-await writeFile(join(output, '404.html'), preparePage(notFoundPage(), null, production));
+await writeFile(join(output, '404.html'), preparePage(notFoundPage(assetName), null, production, assetName));
 await writeFile(join(output, 'robots.txt'), production
   ? `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${production.origin}/sitemap.xml\n`
   : 'User-agent: *\nDisallow: /\n');

@@ -43,7 +43,7 @@ test('the collection and hero link to all six products with the corresponding na
     }
     if (route === '') {
       const hero = JSON.parse(html.match(/id="hero-data">([^<]+)<\/script>/)[1]);
-      assert.deepEqual(hero.map(({ slug, name, src }) => [slug, name, src]),
+      assert.deepEqual(hero.map(({ slug, name, src }) => [slug, name, src.replace(/^assets\/v\/(.+)-[A-Z0-9]{8}\.webp$/, 'assets/$1.webp')]),
         products.map(({ slug, name, iconVariant }) => [slug, name, `assets/products/${slug}-icon-${iconVariant ? iconVariant + '-' : ''}256.webp`]));
     }
   }
@@ -207,7 +207,7 @@ test('an available platform shows the primary installer, integrity details and a
 test('404 assets resolve from nested URLs and only production publishes analytics and indexing metadata', async () => {
   const errorPage = await read('404.html');
   assert.match(errorPage, /name="robots" content="noindex"/);
-  assert.match(errorPage, /href="\/assets\/site.css"/);
+  assert.match(errorPage, /href="\/assets\/v\/site-[A-Z0-9]{8}\.css"/);
   assert.doesNotMatch(errorPage, /data-rum-token|rel="canonical"/);
   const robots = await read('robots.txt');
   if (!production) assert.match(robots, /Disallow: \//);
@@ -216,7 +216,7 @@ test('404 assets resolve from nested URLs and only production publishes analytic
     if (production) {
       assert.ok(html.includes(`rel="canonical" href="${production.origin}/${route}"`));
       assert.equal((html.match(/data-rum-token/g) ?? []).length, 1);
-      assert.equal(html.split('src="/assets/js/beacon.js"').length - 1, 1);
+      assert.equal((html.match(/src="\/assets\/v\/js\/beacon-[A-Z0-9]{8}\.js"/g) ?? []).length, 1);
       assert.ok(html.includes(`data-rum-token="${production.token}"`));
       assert.equal((await read('sitemap.xml')).includes(`<loc>${production.origin}/${route}</loc>`), true);
     } else {
@@ -253,6 +253,6 @@ test('the approved ArkLoom monogram is used in the shared header, footer and fav
     const html = await read(route);
     assert.match(html, /<header[\s\S]*?class="brand-mark"[^>]*aria-hidden="true"[\s\S]*?<\/header>/);
     assert.match(html, /<footer[\s\S]*?class="brand-mark"[^>]*aria-hidden="true"[\s\S]*?<\/footer>/);
-    assert.match(html, /<link rel="icon" href="[^"]*assets\/favicon\.svg"/);
+    assert.match(html, /<link rel="icon" href="[^"]*assets\/v\/favicon-[A-Z0-9]{8}\.svg"/);
   }
 });
