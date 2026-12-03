@@ -10,7 +10,7 @@
     "test": "npm run build && node --test test/*.test.mjs"
   },
   "dependencies": {
-    "lenis": "^1.3.11"
+    "lenis": "^1.3.29"
   },
   "devDependencies": {
     "cf": "1.0.0-rc.7",
