@@ -21,6 +21,7 @@ function bindings({ limit = true } = {}) {
     rows,
     env: {
       PRODUCTION_ORIGIN: origin,
+      CLIENT_EVENT_LIMIT: { limit: async () => ({ success: true }) },
       EVENT_LIMIT: { limit: async ({ key }) => {
         assert.equal(key, 'arkloom-events');
         return { success: limit };
@@ -91,4 +92,19 @@ test('binding errors expose neither their messages nor event payloads', async ()
     assert.equal(result.status, 503);
     assert.equal(await result.text(), '');
   }
+});
+
+
+test('a throttled client cannot consume the shared quota or write analytics', async () => {
+  const { env, rows } = bindings();
+  const input = request();
+  input.headers.set('CF-Connecting-IP', '192.0.2.1');
+  input.headers.set('X-Forwarded-For', '192.0.2.2');
+  env.CLIENT_EVENT_LIMIT.limit = async ({ key }) => {
+    assert.equal(key, '192.0.2.1');
+    return { success: false };
+  };
+  env.EVENT_LIMIT.limit = () => assert.fail('shared quota consumed');
+  assert.equal((await worker.fetch(input, env)).status, 429);
+  assert.equal(rows.length, 0);
 });

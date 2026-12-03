@@ -16,8 +16,11 @@ export default {
     }
     if (request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json') return response(415);
     if (!request.body || Number(request.headers.get('Content-Length')) > MAX_BODY_BYTES) return response(413);
-    if (!env.EVENT_LIMIT || !env.ARKLOOM_EVENTS) return response(503);
+    if (!env.CLIENT_EVENT_LIMIT || !env.EVENT_LIMIT || !env.ARKLOOM_EVENTS) return response(503);
     try {
+      // Cloudflare supplies this header at ingress. The key stays in the edge limiter.
+      const clientKey = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (!(await env.CLIENT_EVENT_LIMIT.limit({ key: clientKey })).success) return response(429);
       if (!(await env.EVENT_LIMIT.limit({ key: 'arkloom-events' })).success) return response(429);
     } catch {
       return response(503);

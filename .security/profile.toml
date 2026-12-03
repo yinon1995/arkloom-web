@@ -107,3 +107,9 @@ status = "verified"
 evidence = "Production config and CSP permit HTTPS external destinations. Standard certificate and hostname verification succeeded for Formspree, Buy Me a Coffee, both Cloudflare beacon hosts, the Cloudflare API, GitHub and the npm registry. The Worker uses managed bindings and has no outbound fetch or database socket. Public inbound HTTPS is tracked separately under WEB-01."
 verified_at = "2026-12-03"
 verified_by = "Source review and validated TLS handshakes"
+
+[evidence.API-02]
+status = "verified"
+evidence = "The anonymous analytics endpoint applies a per-client Cloudflare limiter before the shared location quota. A unit test verifies a rejected client cannot consume shared capacity or write analytics. The Cloudflare prebuilt dry run reports both rate-limit bindings at 30 and 100 requests per minute. There are no application login or paid service operations."
+verified_at = "2026-12-03"
+verified_by = "Configured bindings, Worker regression tests, cf build and prebuilt dry run"
