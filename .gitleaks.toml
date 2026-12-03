@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Founder-approved public Cloudflare Web Analytics beacon identifier embedded in production HTML"
+regexTarget = "secret"
+regexes = ['''^30f2472c63e1499da42014e700e45bbb$''']

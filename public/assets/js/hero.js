@@ -3,6 +3,9 @@
 // Motion = elapsed time + a reversible scroll term. Pointer proximity slows
 // the field and lifts the nearest tile; clicking a tile opens its product.
 
+import { productIds } from './analytics-schema.js';
+
+const productLinks = new Map(productIds.map(id => [id, './apps/' + id + '/']));
 const TAU = Math.PI * 2;
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -13,14 +16,15 @@ export function initHero({ reduced, onProduct }) {
   const field = hero.querySelector('.hero__field');
   const pauseButton = hero.querySelector('[data-hero-pause]');
   const ctx = canvas.getContext('2d');
-  const data = JSON.parse(document.getElementById('hero-data').textContent);
+  const data = JSON.parse(document.getElementById('hero-data').textContent).filter(tile => productLinks.has(tile.slug));
+  if (!data.length) return;
 
   const COUNT = 12;
   const tiles = Array.from({ length: COUNT }, (_, i) => {
     const d = data[i % data.length];
     const el = document.createElement('a');
     el.className = 'htile';
-    el.href = d.href;
+    el.href = productLinks.get(d.slug);
     el.tabIndex = -1;
     el.setAttribute('aria-hidden', 'true');
     el.style.setProperty('--tile', d.color);
@@ -228,7 +232,7 @@ export function initHero({ reduced, onProduct }) {
     if (t) {
       e.preventDefault();
       if (e.isTrusted) onProduct?.(t.d.slug);
-      location.href = t.d.href;
+      location.assign(productLinks.get(t.d.slug));
     }
   });
 

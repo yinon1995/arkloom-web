@@ -1,14 +1,12 @@
 import { createHash } from 'node:crypto';
 import { themeBootstrap } from './templates.mjs';
 
-export const beaconScript = 'https://static.cloudflareinsights.com/beacon.min.js';
-
 export function productionConfig(env = process.env) {
   if (env.ARKLOOM_PRODUCTION !== '1') return null;
   const origin = env.ARKLOOM_ORIGIN ?? '';
   const token = env.ARKLOOM_RUM_TOKEN ?? '';
   const commit = env.ARKLOOM_COMMIT ?? '';
-  if (!/^https:\/\/arkloom-web\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.workers\.dev$/.test(origin)) {
+  if (origin !== 'https://arkloom-web.arkloom.workers.dev') {
     throw new Error('Set ARKLOOM_ORIGIN to the canonical ArkLoom Workers HTTPS origin.');
   }
   if (!/^[a-f\d]{32}$/i.test(token)) throw new Error('Set ARKLOOM_RUM_TOKEN to the public Cloudflare beacon token.');
@@ -28,7 +26,7 @@ export function preparePage(html, route, config) {
 <meta property="og:site_name" content="ArkLoom">
 <meta property="og:image" content="${config.origin}/assets/brand/arkloom-social.png">
 <meta name="twitter:card" content="summary_large_image">
-<script defer src="${beaconScript}" data-cf-beacon='{"token":"${config.token}"}'></script>
+<script defer src="/assets/js/beacon.js" data-rum-token="${config.token}"></script>
 </head>`);
 }
 

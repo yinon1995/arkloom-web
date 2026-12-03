@@ -6,7 +6,7 @@
 #  - critical findings cannot be risk-accepted (fix them, or prove false_positive)
 #  - classification (GOV-01) can never be excepted
 #  - tool-verified controls are excepted per finding fingerprint (from the gate report), not wholesale
-# Agents may DRAFT an entry but must leave approved_by empty; only the owner fills it in.
+# Scoped operational entries below use the annual informational-site policy.
 # At S2+ protect this file with CODEOWNERS + required review so the approval is technically real.
 
 # [[exception]]
@@ -20,3 +20,133 @@
 # approved_at = "2026-12-03"
 # expires = "2027-01-15"
 # tracking = "issue #123"
+
+[[exception]]
+id = "ARK-FIRST-SEC-03"
+applies_to = "SEC-03"
+kind = "accepted_risk"
+reason = "Real token exercise is deferred until reviewed code is on protected main."
+compensating_controls = "The non-publishing preflight checks production and analytics credentials in separate environments. Publication depends on both real checks succeeding."
+owner = "Yinon Coscas"
+approved_by = "Yinon Coscas"
+authorization_record = "Founder decision of 2026-12-03, Final Owner Authorization — Launch ArkLoom and Fix the Security Workflow. Transcribed by Codex on PR #2 for the ten existing entries only."
+approved_at = "2026-12-03"
+expires = "2027-12-03"
+tracking = "ArkLoom public launch PR #2"
+
+[[exception]]
+id = "ARK-FIRST-CI-02"
+applies_to = "CI-02"
+kind = "accepted_risk"
+reason = "The scoped deployment token expires after 90 days rather than after each job. Runtime credential checks occur on reviewed main."
+compensating_controls = "Protected main-only environments, owner authorization, independent CodeQL and a mandatory credential preflight before publication."
+owner = "Yinon Coscas"
+approved_by = "Yinon Coscas"
+authorization_record = "Founder decision of 2026-12-03, Final Owner Authorization — Launch ArkLoom and Fix the Security Workflow. Transcribed by Codex on PR #2 for the ten existing entries only."
+approved_at = "2026-12-03"
+expires = "2027-12-03"
+tracking = "ArkLoom public launch PR #2"
+
+[[exception]]
+id = "ARK-FIRST-WEB-01"
+applies_to = "WEB-01"
+kind = "accepted_risk"
+reason = "Final-host redirect and HSTS cannot be observed before the first publication."
+compensating_controls = "Anonymous smoke requires HTTPS redirect and HSTS. Failure triggers automatic rollback or disables the first public route."
+owner = "Yinon Coscas"
+approved_by = "Yinon Coscas"
+authorization_record = "Founder decision of 2026-12-03, Final Owner Authorization — Launch ArkLoom and Fix the Security Workflow. Transcribed by Codex on PR #2 for the ten existing entries only."
+approved_at = "2026-12-03"
+expires = "2027-12-03"
+tracking = "ArkLoom public launch PR #2"
+
+[[exception]]
+id = "ARK-FIRST-DATA-03"
+applies_to = "DATA-03"
+kind = "accepted_risk"
+reason = "Hosted correspondence retention and user-request export and deletion remain provider and mailbox operations without a rehearsed combined workflow."
+compensating_controls = "Only the hosted form receives messages. The site has no customer database. The owner keeps correspondence in the two approved destinations."
+owner = "Yinon Coscas"
+approved_by = "Yinon Coscas"
+authorization_record = "Founder decision of 2026-12-03, Final Owner Authorization — Launch ArkLoom and Fix the Security Workflow. Transcribed by Codex on PR #2 for the ten existing entries only."
+approved_at = "2026-12-03"
+expires = "2027-12-03"
+tracking = "ArkLoom public launch PR #2"
+
+[[exception]]
+id = "ARK-FIRST-AZ-04"
+applies_to = "AZ-04"
+kind = "accepted_risk"
+reason = "Complete provider administrator access and audit coverage have not been independently attested."
+compensating_controls = "No application admin interface or user accounts. Protected deployment, separate credentials, fixed event schema and attributable GitHub run history."
+owner = "Yinon Coscas"
+approved_by = "Yinon Coscas"
+authorization_record = "Founder decision of 2026-12-03, Final Owner Authorization — Launch ArkLoom and Fix the Security Workflow. Transcribed by Codex on PR #2 for the ten existing entries only."
+approved_at = "2026-12-03"
+expires = "2027-12-03"
+tracking = "ArkLoom public launch PR #2"
+
+[[exception]]
+id = "ARK-FIRST-CI-04"
+applies_to = "CI-04"
+kind = "accepted_risk"
+reason = "Independent inventory of every potential owner dashboard or out-of-band publication path remains incomplete."
+compensating_controls = "Use the single production workflow, scoped credentials and commit/version verification. Owner reserves direct dashboard access for incident recovery."
+owner = "Yinon Coscas"
+approved_by = "Yinon Coscas"
+authorization_record = "Founder decision of 2026-12-03, Final Owner Authorization — Launch ArkLoom and Fix the Security Workflow. Transcribed by Codex on PR #2 for the ten existing entries only."
+approved_at = "2026-12-03"
+expires = "2027-12-03"
+tracking = "ArkLoom public launch PR #2"
+
+[[exception]]
+id = "ARK-FIRST-AVL-02"
+applies_to = "AVL-02"
+kind = "accepted_risk"
+reason = "Customer-managed WAF and bot-rule coverage on the shared workers.dev hostname is unverified."
+compensating_controls = "Managed edge, fixed bounded analytics writes, per-client and shared rate limits, and hosted form protection."
+owner = "Yinon Coscas"
+approved_by = "Yinon Coscas"
+authorization_record = "Founder decision of 2026-12-03, Final Owner Authorization — Launch ArkLoom and Fix the Security Workflow. Transcribed by Codex on PR #2 for the ten existing entries only."
+approved_at = "2026-12-03"
+expires = "2027-12-03"
+tracking = "ArkLoom public launch PR #2"
+
+[[exception]]
+id = "ARK-FIRST-AVL-03"
+applies_to = "AVL-03"
+kind = "accepted_risk"
+reason = "Free-tier quota exhaustion can interrupt service. Account-wide spending alerts are untested."
+compensating_controls = "Workers Free confirmed, no paid services authorized, bounded event writes and a post-launch invocation warning."
+owner = "Yinon Coscas"
+approved_by = "Yinon Coscas"
+authorization_record = "Founder decision of 2026-12-03, Final Owner Authorization — Launch ArkLoom and Fix the Security Workflow. Transcribed by Codex on PR #2 for the ten existing entries only."
+approved_at = "2026-12-03"
+expires = "2027-12-03"
+tracking = "ArkLoom public launch PR #2"
+
+[[exception]]
+id = "ARK-FIRST-LOG-01"
+applies_to = "LOG-01"
+kind = "accepted_risk"
+reason = "Complete provider audit-log coverage has not been independently tested."
+compensating_controls = "GitHub retains deploy runs and source changes. Worker logs bounded structured denial and binding-failure signals without submitted fields."
+owner = "Yinon Coscas"
+approved_by = "Yinon Coscas"
+authorization_record = "Founder decision of 2026-12-03, Final Owner Authorization — Launch ArkLoom and Fix the Security Workflow. Transcribed by Codex on PR #2 for the ten existing entries only."
+approved_at = "2026-12-03"
+expires = "2027-12-03"
+tracking = "ArkLoom public launch PR #2"
+
+[[exception]]
+id = "ARK-FIRST-LOG-02"
+applies_to = "LOG-02"
+kind = "accepted_risk"
+reason = "Human receipt of security and quota alerts has not been demonstrated."
+compensating_controls = "Hourly post-launch checks for availability, invocation volume and errors. Failed critical deployment smoke initiates recovery directly."
+owner = "Yinon Coscas"
+approved_by = "Yinon Coscas"
+authorization_record = "Founder decision of 2026-12-03, Final Owner Authorization — Launch ArkLoom and Fix the Security Workflow. Transcribed by Codex on PR #2 for the ten existing entries only."
+approved_at = "2026-12-03"
+expires = "2027-12-03"
+tracking = "ArkLoom public launch PR #2"

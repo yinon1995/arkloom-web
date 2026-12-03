@@ -1,0 +1,49 @@
+name: Verify analytics reader
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.ARKLOOM_LAUNCH_APPROVED == '1')
+    environment: analytics-readonly
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify read access to ArkLoom analytics
+        env:
+          ARKLOOM_ANALYTICS_READ_TOKEN: ${{ secrets.ARKLOOM_ANALYTICS_READ_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node src/verify-analytics.mjs
+      - name: Monitor the published homepage and Worker usage
+        if: github.event_name == 'schedule' && vars.ARKLOOM_LAUNCH_APPROVED == '1'
+        env:
+          ARKLOOM_ANALYTICS_READ_TOKEN: ${{ secrets.ARKLOOM_ANALYTICS_READ_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node src/monitor-worker.mjs
+
+  gate:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+    uses: ./.github/workflows/security-gate.yml
+  check-deployment-credential:
+    needs: gate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Read account and deployment state without publishing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          ARKLOOM_RELEASE_LABEL: ArkLoom ${{ github.sha }} run ${{ github.run_id }}.${{ github.run_attempt }}
+        run: node src/cloudflare-release.mjs capture

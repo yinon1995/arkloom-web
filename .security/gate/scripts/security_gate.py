@@ -353,8 +353,12 @@ class Gate:
         ctx = {"profile_error": perr, "computed": computed, "declared": declared, "level": level,
                "downgrade": downgrade, "gate_cfg": prof.get("gate", {})}
 
+        governance = prof.get("governance", {})
+        solo = governance.get("maintainer_mode") == "solo" and level == "S2"
         controls = []
         for c in pslib.load_catalog():
+            if solo and "solo_title" in c:
+                c = dict(c, title=c["solo_title"])
             kind = pslib.applicable(c, level, feats)
             if kind:
                 controls.append(dict(c, applicability=kind))
@@ -380,10 +384,19 @@ class Gate:
                     if any(f["check"] == name and sev_ge(f["severity"], thr) for f in self.findings):
                         c["status"] = "failed"
             else:
-                c["status"], c["detail"] = self.evidence_status(c, evidence.get(c["id"]))
+                record = evidence.get(c["id"])
+                if not solo and "solo_title" in c and record and record.get("review_mode") == "solo":
+                    c["status"], c["detail"] = "not_tested", "solo review evidence cannot satisfy human-review requirements"
+                elif solo and "solo_title" in c and (
+                    not prof.get("project", {}).get("owner") or
+                    not record or record.get("review_mode") != "solo"
+                ):
+                    c["status"], c["detail"] = "not_tested", "named owner and fresh solo-mode enforcement evidence required"
+                else:
+                    c["status"], c["detail"] = self.evidence_status(c, record)
 
         # ---- exceptions
-        exc_applied, exc_rejected = self.apply_exceptions(controls, level)
+        exc_applied, exc_rejected = self.apply_exceptions(controls, level, prof)
 
         # ---- finding disposition
         thr = BLOCK_AT[level]
@@ -484,7 +497,7 @@ class Gate:
             return "not_tested", f"evidence stale ({age}d > {c['max_age']}d)"
         return "verified", f"{ev['evidence']} (by {ev['verified_by']}, {d})"
 
-    def apply_exceptions(self, controls, level):
+    def apply_exceptions(self, controls, level, profile):
         p = self.repo / ".security" / "exceptions.toml"
         applied, rejected = [], []
         if not p.exists():
@@ -509,8 +522,9 @@ class Gate:
                 rejected.append({"id": eid, "reason": "bad dates"}); continue
             if exp < self.today:
                 rejected.append({"id": eid, "reason": f"expired {exp}"}); continue
-            if (exp - appr).days > pslib.EXCEPTION_MAX_DAYS[level]:
-                rejected.append({"id": eid, "reason": f"lifetime exceeds {pslib.EXCEPTION_MAX_DAYS[level]}d for {level}"}); continue
+            limit = pslib.exception_days(profile, level, e, by_id.get(e["applies_to"]))
+            if appr > self.today or exp < appr or (exp - appr).days > limit:
+                rejected.append({"id": eid, "reason": f"invalid approval period (maximum {limit}d for {level})"}); continue
             if e["kind"] == "accepted_risk" and level in ("S2", "S3") and not e.get("compensating_controls"):
                 rejected.append({"id": eid, "reason": "S2/S3 accepted risk needs compensating_controls"}); continue
             tgt = e["applies_to"]

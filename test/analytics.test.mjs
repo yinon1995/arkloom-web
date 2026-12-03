@@ -21,6 +21,7 @@ function bindings({ limit = true } = {}) {
     rows,
     env: {
       PRODUCTION_ORIGIN: origin,
+      CLIENT_EVENT_LIMIT: { limit: async () => ({ success: true }) },
       EVENT_LIMIT: { limit: async ({ key }) => {
         assert.equal(key, 'arkloom-events');
         return { success: limit };
@@ -71,4 +72,57 @@ test('analytics fails closed on cross-origin, malformed, private, oversized or t
   assert.equal((await worker.fetch(request(), { PRODUCTION_ORIGIN: origin })).status, 503);
   assert.equal((await worker.fetch(request(), bindings({ limit: false }).env)).status, 429);
   assert.equal(rows.length, 0);
+});
+
+test('private paths and privileged operations have no public Worker route', async () => {
+  const { env, rows } = bindings();
+  for (const path of ['/admin', '/api/export', '/api/events/read', '/deployment/secrets']) {
+    const result = await worker.fetch(request(undefined, { url: origin + path }), env);
+    assert.equal(result.status, 404);
+    assert.equal(await result.text(), '');
+  }
+  assert.equal(rows.length, 0);
+});
+
+test('binding errors expose neither their messages nor event payloads', async () => {
+  const { env } = bindings();
+  const fail = () => { throw new Error('synthetic private detail'); };
+  for (const override of [{ EVENT_LIMIT: { limit: fail } }, { ARKLOOM_EVENTS: { writeDataPoint: fail } }]) {
+    const result = await worker.fetch(request(), { ...env, ...override });
+    assert.equal(result.status, 503);
+    assert.equal(await result.text(), '');
+  }
+});
+
+
+test('a throttled client cannot consume the shared quota or write analytics', async () => {
+  const { env, rows } = bindings();
+  const input = request();
+  input.headers.set('CF-Connecting-IP', '192.0.2.1');
+  input.headers.set('X-Forwarded-For', '192.0.2.2');
+  env.CLIENT_EVENT_LIMIT.limit = async ({ key }) => {
+    assert.equal(key, '192.0.2.1');
+    return { success: false };
+  };
+  env.EVENT_LIMIT.limit = () => assert.fail('shared quota consumed');
+  assert.equal((await worker.fetch(input, env)).status, 429);
+  assert.equal(rows.length, 0);
+});
+
+test('security diagnostics are bounded and omit request and exception details', async () => {
+  // A fresh module models a new isolate and gives this test independent suppression state.
+  const isolated = (await import('../src/worker.js?security-log-test')).default;
+  const { env } = bindings();
+  const logs = [];
+  const original = console.warn;
+  console.warn = record => logs.push(record);
+  try {
+    for (let i = 0; i < 2; i++) {
+      const result = await isolated.fetch(request(undefined, { headers: { Origin: 'https://private.invalid' } }), env);
+      assert.equal(result.status, 403);
+    }
+  } finally {
+    console.warn = original;
+  }
+  assert.deepEqual(logs, [{ event: 'analytics_request_rejected', status: 403 }]);
 });

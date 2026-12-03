@@ -26,6 +26,10 @@ export default defineConfig(({ isPreview }) => {
         ARKLOOM_EVENTS: bindings.analyticsEngineDataset({
           name: production ? 'arkloom_web_events' : 'arkloom_web_preview',
         }),
+        CLIENT_EVENT_LIMIT: bindings.rateLimit({
+          namespace: '1002',
+          simple: { limit: 30, period: 60 },
+        }),
         EVENT_LIMIT: bindings.rateLimit({
           namespace: '1001',
           simple: { limit: 100, period: 60 },
