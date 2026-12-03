@@ -126,3 +126,16 @@ test('security diagnostics are bounded and omit request and exception details', 
   }
   assert.deepEqual(logs, [{ event: 'analytics_request_rejected', status: 403 }]);
 });
+
+test('upgrade plaintext on the canonical host and serve HTTPS via the static binding', async () => {
+  let served = 0;
+  const env = { ...bindings().env, ASSETS: { fetch() { served++; return new Response('asset'); } } };
+  const path = '//example.invalid/about/?x=1';
+  const upgraded = await worker.fetch(new Request(origin.replace('https:', 'http:') + path), env);
+  assert.equal(upgraded.status, 308);
+  assert.equal(upgraded.headers.get('Location'), origin + path);
+  assert.equal((await worker.fetch(new Request('http://other.invalid/'), env)).status, 404);
+  assert.equal(served, 0);
+  assert.equal(await (await worker.fetch(new Request(origin + '/about/'), env)).text(), 'asset');
+  assert.equal(served, 1);
+});

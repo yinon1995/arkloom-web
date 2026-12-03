@@ -13,7 +13,7 @@ export default defineConfig(({ isPreview }) => {
       assets: {
         htmlHandling: 'force-trailing-slash',
         notFoundHandling: '404-page',
-        runWorkerFirst: ['/api/events'],
+        runWorkerFirst: production ? true : ['/api/events'],
       },
       observability: {
         enabled: true,
@@ -22,6 +22,7 @@ export default defineConfig(({ isPreview }) => {
         traces: { enabled: false },
       },
       env: {
+        ASSETS: bindings.assets(),
         PRODUCTION_ORIGIN: bindings.text(production ? production.origin : 'https://preview.invalid'),
         ARKLOOM_EVENTS: bindings.analyticsEngineDataset({
           name: production ? 'arkloom_web_events' : 'arkloom_web_preview',
