@@ -101,3 +101,9 @@ status = "verified"
 evidence = "The Worker has no application logging calls. Its responses contain status codes with empty bodies, including binding failures verified by test. Production config disables invocation logs and traces and redacts query strings. The event dataset receives only enumerated fields. Contact fields go directly to the hosted form."
 verified_at = "2026-12-03"
 verified_by = "cloudflare.config.ts, src/worker.js and test/analytics.test.mjs"
+
+[evidence.DATA-01]
+status = "verified"
+evidence = "Production config and CSP permit HTTPS external destinations. Standard certificate and hostname verification succeeded for Formspree, Buy Me a Coffee, both Cloudflare beacon hosts, the Cloudflare API, GitHub and the npm registry. The Worker uses managed bindings and has no outbound fetch or database socket. Public inbound HTTPS is tracked separately under WEB-01."
+verified_at = "2026-12-03"
+verified_by = "Source review and validated TLS handshakes"

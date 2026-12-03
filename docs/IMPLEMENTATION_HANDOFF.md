@@ -27,6 +27,12 @@ Three cold-cache Chromium runs per page and profile. Mobile used 390 × 844, sim
 
 Smaller WebP renditions reduce thumbnail transfers while retaining approved source icons and high-density alternatives. Ruler animation schedules frames during scrolling and transitions, then idles. The homepage orbit, product artwork and layout remain on their approved paths. The shipped PDF metadata lists no author or embedded JavaScript. The asset provenance and font/vendor licences are documented in the [README](../README.md#asset-provenance). A 3 December text lookup for `ArkLoom` returned no results in the [Israel Patent Office register](https://trademarks.justice.gov.il/TradeMarkSearch/TradeMarkSearch?lang=en). Formal name clearance and final asset-publication sign-off remain open.
 
+### Provider preflight
+
+The founder confirmed Workers Free. GitHub returned the expected production secret name, and the account variable matched the connected Cloudflare account. GitHub does not return secret values. The founder reported Workers Scripts Edit with a 90-day expiry. Actual publishing authorization must be verified inside the protected production environment.
+
+The connector successfully queried both RUM GraphQL and unified Analytics Engine SQL. Both prelaunch reads returned zero rows. The account had no registered Workers subdomain, and the connector received HTTP 403 when registering one. Production site configuration, independent reader verification, and public traffic evidence are pending.
+
 ### Before the first approved production deployment
 
 - [x] Add the threat model, dependency update automation and local/CI security gate.
