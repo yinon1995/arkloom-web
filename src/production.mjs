@@ -14,7 +14,7 @@ export function productionConfig(env = process.env) {
   return { origin, token, commit };
 }
 
-export function preparePage(html, route, config) {
+export function preparePage(html, route, config, assetName) {
   if (!config || route === null) {
     return html.replace('</head>', '<meta name="robots" content="noindex">\n</head>');
   }
@@ -24,9 +24,9 @@ export function preparePage(html, route, config) {
 <meta property="og:url" content="${canonical}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ArkLoom">
-<meta property="og:image" content="${config.origin}/assets/brand/arkloom-social.png">
+<meta property="og:image" content="${config.origin}/assets/${assetName('brand/arkloom-social.png')}">
 <meta name="twitter:card" content="summary_large_image">
-<script defer src="/assets/js/beacon.js" data-rum-token="${config.token}"></script>
+<script defer src="/assets/${assetName('js/beacon.js')}" data-rum-token="${config.token}"></script>
 </head>`);
 }
 
@@ -51,9 +51,6 @@ export function productionHeaders() {
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000
-
-/assets/*
-  Cache-Control: public, max-age=3600
 
 /deployment.json
   Cache-Control: no-store

@@ -28,7 +28,13 @@ export default {
     if (url.origin !== canonical.origin) return response(404);
     if (url.pathname !== eventsPath) {
       if (request.method !== 'GET' && request.method !== 'HEAD') return response(404);
-      return env.ASSETS.fetch(request);
+      const asset = await env.ASSETS.fetch(request);
+      const headers = new Headers(asset.headers);
+      const fingerprinted = /^\/assets\/v\/[\w./-]+-[A-Z0-9]{8}\.[a-z0-9]+$/.test(url.pathname);
+      const immutable = fingerprinted && [200, 206, 304].includes(asset.status);
+      const policy = immutable ? 'public, max-age=31536000, immutable' : 'no-cache';
+      headers.set('Cache-Control', url.pathname === '/deployment.json' ? 'no-store' : policy);
+      return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
     }
     if (url.search) return response(404);
     if (request.method !== 'POST') return response(405);

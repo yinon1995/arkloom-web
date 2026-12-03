@@ -38,7 +38,17 @@ for (const route of routes) {
   const hsts = response.headers.get('Strict-Transport-Security') ?? '';
   const duration = hsts.match(/(?:^|;)\s*max-age=(\d+)\s*(?:;|$)/i);
   assert.ok(duration && Number(duration[1]) >= 31536000, 'Expected one-year HSTS on ' + route);
+  assert.equal(response.headers.get('Cache-Control'), 'no-cache', route);
   const html = await response.text();
+  if (route === '/') {
+    for (const pattern of [/rel="stylesheet" href="([^"]+)"/, /type="module" src="([^"]+)"/]) {
+      const path = html.match(pattern)?.[1];
+      assert.match(path ?? '', /^assets\/v\/.+-[A-Z0-9]{8}\.(css|js)$/);
+      const asset = await request('/' + path);
+      assert.equal(asset.status, 200, path);
+      assert.equal(asset.headers.get('Cache-Control'), 'public, max-age=31536000, immutable', path);
+    }
+  }
   assert.ok(html.includes(`rel="canonical" href="${origin}${route}"`), route);
   assert.equal((html.match(/data-rum-token/g) ?? []).length, 1, route);
   assert.doesNotMatch(html, /mailto:|@gmail\.com/i, route);

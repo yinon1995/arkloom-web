@@ -46,14 +46,14 @@ const principleIcon = {
 };
 
 /* ------------------------------------------------------------------ paths */
-const pathsFrom = (root) => ({
+const pathsFrom = (root, assetName = file => file) => ({
   root,
   home: root || './',
   apps: root + 'apps/',
   about: root + 'about/',
   support: root + 'support/',
   product: (p) => root + 'apps/' + p.slug + '/',
-  asset: (file) => root + 'assets/' + file,
+  asset: (file) => root + 'assets/' + assetName(file),
 });
 
 /* ------------------------------------------------------------------ media */
@@ -151,9 +151,9 @@ function footer(paths) {
 
 export const themeBootstrap = "(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('arkloom-theme');if(t==='light'||t==='dark')d.dataset.theme=t;}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduced');})();";
 
-function page({ title, description = siteDescription, depth, rootPrefix, current, body, bodyClass = '' }) {
+function page({ assetName, title, description = siteDescription, depth, rootPrefix, current, body, bodyClass = '' }) {
   const root = rootPrefix ?? '../'.repeat(depth);
-  const paths = pathsFrom(root);
+  const paths = pathsFrom(root, assetName);
   const fullTitle = title ? `${title} · ${SITE}` : `${SITE} · יישומי מחשב חינמיים בעברית`;
   return `<!doctype html>
 <html lang="he" dir="rtl">
@@ -389,14 +389,16 @@ function closing(paths, { num = '05', showContact = false } = {}) {
 }
 
 /* ------------------------------------------------------------------ pages */
-export const homePage = () => page({
+export const homePage = (assetName) => page({
+  assetName,
   depth: 0,
   current: 'home',
   bodyClass: 'has-rail',
   body: (paths) => [hero(paths), collection(paths), lineup(paths), principlesSection(paths), studioSection(paths), closing(paths)].join('\n'),
 });
 
-export const appsPage = () => page({
+export const appsPage = (assetName) => page({
+  assetName,
   title: 'היישומים',
   description: 'כל יישומי ArkLoom במקום אחד, עם מצב הפיתוח וזמינות ההורדות ל־Windows ול־macOS.',
   depth: 1,
@@ -597,7 +599,8 @@ function familySection(p, paths) {
 </section>`;
 }
 
-export const productPage = (p) => page({
+export const productPage = (p, assetName) => page({
+  assetName,
   title: `${p.name} · ${p.category}`,
   description: `${p.name} (${p.alias}) מבית ArkLoom: ${p.card} מצב נוכחי: ${stages[p.stage].label}.`,
   depth: 2,
@@ -607,7 +610,8 @@ export const productPage = (p) => page({
 });
 
 /* ------------------------------------------------------------------ about */
-export const aboutPage = () => page({
+export const aboutPage = (assetName) => page({
+  assetName,
   title: 'אודות',
   description: 'על ArkLoom, יוזמה עצמאית של ינון קוסקס לפיתוח כלי מחשב מקצועיים, חינמיים ונגישים בעברית.',
   depth: 1,
@@ -745,7 +749,8 @@ ${closing(paths, { num: '09', showContact: true })}`,
 });
 
 /* ---------------------------------------------------------------- support */
-export const supportPage = () => page({
+export const supportPage = (assetName) => page({
+  assetName,
   title: 'תמיכה בפרויקט',
   description: 'תמיכה מרצון בפיתוח ובתחזוקה של יישומי ArkLoom דרך עמוד התמיכה של ינון קוסקס.',
   depth: 1,
@@ -832,7 +837,8 @@ export const supportPage = () => page({
 </section>`,
 });
 
-export const privacyPage = () => page({
+export const privacyPage = (assetName) => page({
+  assetName,
   title: 'פרטיות',
   depth: 1,
   current: 'privacy',
@@ -863,7 +869,8 @@ export const privacyPage = () => page({
   </section>`,
 });
 
-export const notFoundPage = () => page({
+export const notFoundPage = (assetName) => page({
+  assetName,
   title: 'העמוד לא נמצא',
   depth: 0,
   rootPrefix: '/',
