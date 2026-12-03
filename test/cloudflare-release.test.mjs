@@ -66,3 +66,16 @@ test('provider authorization errors cannot be mistaken for an absent Worker', as
   });
   await assert.rejects(capture(api), /HTTP 403/);
 });
+
+test('an allocated Worker can have zero deployments after a rejected first upload', async () => {
+  const api = async (path, body) => {
+    assert.equal(body, undefined);
+    if (path === '/workers/subdomain') return { subdomain: 'arkloom' };
+    assert.equal(path, worker + '/deployments');
+    return { deployments: [] };
+  };
+  assert.equal(await capture(api), null);
+  assert.match(await recover(api, null, label), /unchanged/);
+  await assert.rejects(confirm(api, label), /No active deployment/);
+  await assert.rejects(recover(async () => ({}), null, label), /Invalid Worker deployment list/);
+});

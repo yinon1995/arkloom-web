@@ -34,7 +34,9 @@ function deploymentId(value) {
 async function active(api) {
   const result = await api(script + '/deployments', undefined, true);
   if (result === null) return null;
-  const latest = result.deployments?.[0];
+  assert.ok(Array.isArray(result.deployments), 'Invalid Worker deployment list');
+  if (result.deployments.length === 0) return null;
+  const latest = result.deployments[0];
   assert.ok(latest && id.test(latest.id) && latest.versions?.length === 1 &&
     latest.versions[0].percentage === 100 && id.test(latest.versions[0].version_id),
   'Expected one active version receiving all traffic');
