@@ -77,3 +77,27 @@ status = "verified"
 evidence = "README Rollback and incidents identifies the approved private contact form and critical/high remediation deadlines. Local Formspree delivery was confirmed by the mailbox owner."
 verified_at = "2026-12-03"
 verified_by = "Repository review and recorded inbox confirmation"
+
+[evidence.CI-01]
+status = "verified"
+evidence = "Ruleset 28688565 on main requires one PR approval and the GitHub Actions security-gate check, prevents deletions/force pushes, and has no bypass actors. The production environment accepts protected branches only. verify_enforcement.py returned ENFORCED."
+verified_at = "2026-12-03"
+verified_by = "GitHub API and verify_enforcement.py"
+
+[evidence.CI-05]
+status = "verified"
+evidence = "Official deliberate-failure canary PR #1 had mergeable_state=blocked and security-gate failure. prove_enforcement.py returned PROVEN and removed the branch. https://github.com/yinon1995/arkloom-web/actions/runs/47186849973/job/144541084596"
+verified_at = "2026-12-03"
+verified_by = "prove_enforcement.py"
+
+[evidence.AZ-01]
+status = "verified"
+evidence = "Public assets are intentionally anonymous. The one application operation accepts only allowlisted aggregate writes, offers no reads, and cannot access any user's records. Worker regression tests cover private paths, disallowed methods, preview hosts, origins and payload fields. Provider operations are outside the public application."
+verified_at = "2026-12-03"
+verified_by = "Worker route review and test/analytics.test.mjs"
+
+[evidence.DATA-05]
+status = "verified"
+evidence = "The Worker has no application logging calls. Its responses contain status codes with empty bodies, including binding failures verified by test. Production config disables invocation logs and traces and redacts query strings. The event dataset receives only enumerated fields. Contact fields go directly to the hosted form."
+verified_at = "2026-12-03"
+verified_by = "cloudflare.config.ts, src/worker.js and test/analytics.test.mjs"

@@ -9,7 +9,7 @@ The contact form delivered a test message from local preview. The public hostnam
 ### Browser and performance evidence
 
 - Seventeen build and Worker checks passed in both local and synthetic production mode. The Cloudflare build and prebuilt deployment dry run passed without publishing. The Cloudflare local runtime served all 11 canonical routes, the security headers and five genuine 404s for private or missing paths. Chromium captured the intended product, navigation, support and donation events with synthetic Workers bindings and no CSP violations.
-- The local S2 canary fixture exited `BLOCKED` on the deliberate failure. This checks the gate's decision logic in isolation. The remote canary did not establish required branch protection.
+- The local S2 canary fixture exited `BLOCKED` on the deliberate failure. This checks the gate's decision logic in isolation. On the clean public repository, the official canary failed its security check, GitHub blocked the merge, and the test branch was removed. [Canary evidence](https://github.com/yinon1995/arkloom-web/actions/runs/47186849973).
 - Isolated Chromium 149 and WebKit 26.5 on Linux each covered all 11 pages at 320, 390, 768, 1024 and 1440 CSS pixels. Checks covered headings, RTL, fitting the 320 px home wordmark, horizontal overflow, theme persistence, keyboard focus, desktop ruler, mobile menu, contribution-tab behavior, reduced motion, and all routes without JavaScript.
 - Windows Chrome 158 and Edge 158 headless with separate temporary profiles loaded the Amira product route. Pixel 7 emulation loaded all 11 pages and verified touch navigation. Linux WebKit exercises the rendering engine. Native macOS Safari, iPhone/iPad Safari, Android hardware, assistive technology and field performance still need verification.
 - Improved contrast for muted labels, ruler text, application number chips and inactive product story headings. The axe colour-contrast rule reported zero detected failures across 11 routes in both themes. Translucent and layered surfaces identified for manual review remain outside that automated result.
@@ -30,7 +30,8 @@ Smaller WebP renditions reduce thumbnail transfers while retaining approved sour
 ### Before the first approved production deployment
 
 - [x] Add the threat model, dependency update automation and local/CI security gate.
-- [ ] Enforce and prove the required `security-gate` check on the production branch. Verify the remaining security controls, including deployment credential scope, live TLS/headers, provider protections, alerts and recovery. Keep the release approval variable unset until the gate passes.
+- [x] Enforce and prove the required `security-gate` check on the production branch. Ruleset 28688565 requires review and the GitHub Actions check with no bypass actors.
+- [ ] Verify the remaining security controls, including deployment credential scope, live TLS/headers, provider protections, alerts and recovery. Keep the release approval variable unset until the gate passes.
 - [ ] Configure a dedicated ArkLoom Web Analytics site for the canonical production hostname. Confirm the setup and required reporting fit entirely within Cloudflare's free tier.
 - [x] Prepare a single production-only beacon and the schema-validated interaction endpoint.
 - [ ] Verify the live cookieless configuration and coverage of required dimensions and metrics.

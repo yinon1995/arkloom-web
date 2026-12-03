@@ -72,3 +72,23 @@ test('analytics fails closed on cross-origin, malformed, private, oversized or t
   assert.equal((await worker.fetch(request(), bindings({ limit: false }).env)).status, 429);
   assert.equal(rows.length, 0);
 });
+
+test('private paths and privileged operations have no public Worker route', async () => {
+  const { env, rows } = bindings();
+  for (const path of ['/admin', '/api/export', '/api/events/read', '/deployment/secrets']) {
+    const result = await worker.fetch(request(undefined, { url: origin + path }), env);
+    assert.equal(result.status, 404);
+    assert.equal(await result.text(), '');
+  }
+  assert.equal(rows.length, 0);
+});
+
+test('binding errors expose neither their messages nor event payloads', async () => {
+  const { env } = bindings();
+  const fail = () => { throw new Error('synthetic private detail'); };
+  for (const override of [{ EVENT_LIMIT: { limit: fail } }, { ARKLOOM_EVENTS: { writeDataPoint: fail } }]) {
+    const result = await worker.fetch(request(), { ...env, ...override });
+    assert.equal(result.status, 503);
+    assert.equal(await result.text(), '');
+  }
+});
