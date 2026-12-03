@@ -154,7 +154,7 @@ export const themeBootstrap = "(function(){var d=document.documentElement;d.clas
 function page({ assetName, title, description = siteDescription, depth, rootPrefix, current, body, bodyClass = '' }) {
   const root = rootPrefix ?? '../'.repeat(depth);
   const paths = pathsFrom(root, assetName);
-  const fullTitle = title ? `${title} · ${SITE}` : `${SITE} · יישומי מחשב חינמיים בעברית`;
+  const fullTitle = title ? `${title} · ${SITE}` : `${SITE} · כלים מתקדמים בעברית ובקוד פתוח`;
   return `<!doctype html>
 <html lang="he" dir="rtl">
 <head>
@@ -391,6 +391,7 @@ function closing(paths, { num = '05', showContact = false } = {}) {
 /* ------------------------------------------------------------------ pages */
 export const homePage = (assetName) => page({
   assetName,
+  description: 'סטודיו עצמאי המפתח כלים מקצועיים לעבודה, ללמידה וליצירה, שנבנו עבור השפה העברית מהיסוד — ולא כתרגום של כלים באנגלית. המטרה שלנו היא להנגיש פתרונות איכותיים, בחינם, ללא מנויים ובשליטה מלאה על הקבצים שלכם.',
   depth: 0,
   current: 'home',
   bodyClass: 'has-rail',
