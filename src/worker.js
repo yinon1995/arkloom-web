@@ -20,7 +20,17 @@ function securityResponse(status) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname !== eventsPath || url.search || url.origin !== env.PRODUCTION_ORIGIN) return response(404);
+    const canonical = new URL(env.PRODUCTION_ORIGIN);
+    if (url.host !== canonical.host) return response(404);
+    if (url.protocol === 'http:') {
+      return Response.redirect(canonical.origin + url.pathname + url.search, 308);
+    }
+    if (url.origin !== canonical.origin) return response(404);
+    if (url.pathname !== eventsPath) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return response(404);
+      return env.ASSETS.fetch(request);
+    }
+    if (url.search) return response(404);
     if (request.method !== 'POST') return response(405);
     if (request.headers.get('Origin') !== url.origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') {
       return securityResponse(403);
