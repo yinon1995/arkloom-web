@@ -113,3 +113,9 @@ status = "verified"
 evidence = "The anonymous analytics endpoint applies a per-client Cloudflare limiter before the shared location quota. A unit test verifies a rejected client cannot consume shared capacity or write analytics. The Cloudflare prebuilt dry run reports both rate-limit bindings at 30 and 100 requests per minute. There are no application login or paid service operations."
 verified_at = "2026-12-03"
 verified_by = "Configured bindings, Worker regression tests, cf build and prebuilt dry run"
+
+[evidence.INF-01]
+status = "verified"
+evidence = "The cf production build emits a static asset Worker with one event route, no database, admin listener or default credential, preview URLs off, invocation logs and traces off, and redacted query strings. The source map stays in the Worker bundle outside public assets. Private-path and generic-error regression tests and the earlier local-runtime private-path smoke verify the public boundary. Live edge checks remain separate."
+verified_at = "2026-12-03"
+verified_by = "Production worker.config.json, built asset inventory and release-candidate tests"

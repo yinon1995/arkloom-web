@@ -1,0 +1,21 @@
+name: Verify analytics reader
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    environment: analytics-readonly
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify read access to ArkLoom analytics
+        env:
+          ARKLOOM_ANALYTICS_READ_TOKEN: ${{ secrets.ARKLOOM_ANALYTICS_READ_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          ARKLOOM_RUM_SITE_TAG: ${{ vars.ARKLOOM_RUM_SITE_TAG }}
+        run: node src/verify-analytics.mjs
