@@ -90,7 +90,7 @@ verified_by = "GitHub rule evaluation and production-security verification"
 
 [evidence.CI-05]
 status = "verified"
-evidence = "Official deliberate-failure canary PR #1 had mergeable_state=blocked and security-gate failure. prove_enforcement.py returned PROVEN and removed the branch. https://github.com/yinon1995/arkloom-web/actions/runs/47186849973/job/144541084596"
+evidence = "After switching to solo rules, the official deliberate-failure canary PR #5 had mergeable_state=blocked and security-gate failure. prove_enforcement.py returned PROVEN and removed the branch. https://github.com/yinon1995/arkloom-web/actions/runs/47198843203/job/144584476988"
 verified_at = "2026-12-03"
 verified_by = "prove_enforcement.py"
 

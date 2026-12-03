@@ -1,9 +1,10 @@
 // Protected, manually dispatched reader. Output contains aggregate counts only.
 import assert from 'node:assert/strict';
 
-const { ARKLOOM_ANALYTICS_READ_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account, ARKLOOM_RUM_SITE_TAG: site } = process.env;
+const { ARKLOOM_ANALYTICS_READ_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account } = process.env;
 assert.ok(token, 'Missing analytics reader secret');
-assert.ok([account, site].every(id => /^[a-f0-9]{32}$/i.test(id ?? '')), 'Missing or invalid account/site identifier');
+assert.ok(/^[a-f0-9]{32}$/i.test(account ?? ''), 'Missing or invalid account identifier');
+const host = 'arkloom-web.arkloom.workers.dev';
 const until = new Date().toISOString();
 const from = new Date(Date.parse(until) - 86_400_000).toISOString();
 
@@ -20,16 +21,17 @@ async function query(path, body) {
 }
 
 const graphql = await query('graphql', {
-  query: `query($account:string,$site:string,$from:Time,$until:Time){
+  query: `query($account:string,$host:string,$from:Time,$until:Time){
     viewer{accounts(filter:{accountTag:$account}){
-      rumPageloadEventsAdaptiveGroups(limit:1,filter:{siteTag:$site,datetime_geq:$from,datetime_lt:$until}){count}
+      rumPageloadEventsAdaptiveGroups(limit:2,filter:{requestHost:$host,datetime_geq:$from,datetime_lt:$until}){count dimensions{siteTag}}
     }}}`,
-  variables: { account, site, from, until },
+  variables: { account, host, from, until },
 });
 const accounts = graphql.data?.viewer?.accounts;
 assert.equal(accounts?.length, 1, 'Account not visible to this reader');
 const pages = accounts[0].rumPageloadEventsAdaptiveGroups;
 assert.ok(Array.isArray(pages), 'RUM dataset not readable');
+assert.ok(pages.length <= 1, 'Multiple Web Analytics sites reported for the production host');
 const sql = await query('analytics/sql', {
   scope: { accountTag: account }, time_range: { start: from, end: until },
   query: 'SELECT count() AS observed FROM events.analyticsEngine.arkloom_web_events FORMAT JSON',

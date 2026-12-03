@@ -385,7 +385,9 @@ class Gate:
                         c["status"] = "failed"
             else:
                 record = evidence.get(c["id"])
-                if solo and "solo_title" in c and (
+                if not solo and "solo_title" in c and record and record.get("review_mode") == "solo":
+                    c["status"], c["detail"] = "not_tested", "solo review evidence cannot satisfy human-review requirements"
+                elif solo and "solo_title" in c and (
                     not prof.get("project", {}).get("owner") or
                     not record or record.get("review_mode") != "solo"
                 ):
